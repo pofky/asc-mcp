@@ -120,7 +120,7 @@ describe("errors give a preview call back", () => {
   it("no versions at all", async () => {
     const apple = fakeApple();
     apple.set(`/v1/apps/${APP}/appStoreVersions`, { data: [] });
-    expect(await runPreflight(apple.client, { app_id: APP })).toMatch(/^Error\b.*create_version/);
+    expect(await runPreflight(apple.client, { app_id: APP })).toMatch(/^Error\b[\s\S]*\n\nNext: .*create_version/);
   });
   it("the version list cannot be read", async () => {
     const apple = fakeApple();

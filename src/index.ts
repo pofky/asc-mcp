@@ -399,13 +399,16 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
           // Only ever non-null for a free-tier call the gate let through as a
           // preview. A Pro reply is returned exactly as the tool produced it.
           const preview = takePreviewNotice();
-          if (!preview) return { content: [{ type: "text" as const, text: body }] };
+          // A reply the tool itself reports as failed is flagged the same way
+          // as a thrown error, so the client and the agent both see a failure.
+          const failed = previewReplyKind(body) === "failed";
+          if (!preview) return { content: [{ type: "text" as const, text: body }], ...(failed ? { isError: true } : {}) };
           // A failed or empty reply is not a look at the product, so the
           // preview call is given back. See previewReplyKind in src/gate.ts.
           const kind = previewReplyKind(body);
           if (kind !== "answer") preview.refund();
           const text = kind === "answer" ? body + preview.footer : kind === "empty" ? body + EMPTY_PREVIEW_NOTE : body;
-          return { content: [{ type: "text" as const, text }] };
+          return { content: [{ type: "text" as const, text }], ...(failed ? { isError: true } : {}) };
         } catch (err) {
           // A preview call that failed is given back: a wrong app id or an
           // Apple outage should not spend it.

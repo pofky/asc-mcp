@@ -79,7 +79,7 @@ export async function salesReport(
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (msg.includes("Invalid vendor number")) {
-      return "Invalid vendor number: Apple did not accept it, so no report was fetched. The human finds the right one in App Store Connect > Sales and Trends, top-left account picker (or Payments and Financial Reports > Vendor ID), then the AI calls sales_report again with vendor_number set.";
+      return "Invalid vendor number: Apple did not accept it, so no report was fetched.\n\nNext: the human finds the right one in App Store Connect > Sales and Trends, top-left account picker (or Payments and Financial Reports > Vendor ID), then the AI calls sales_report again with vendor_number set.";
     }
     if (msg.includes("404")) {
       return noReport(reportDate, frequency, "Apple answered 404");

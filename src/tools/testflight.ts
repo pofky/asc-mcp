@@ -52,7 +52,7 @@ export async function assignBuildToGroup(
   try {
     await client.get(`/v1/betaGroups/${args.group_id}`, { "fields[betaGroups]": "name" });
   } catch (err) {
-    if (err instanceof ASCAPIError && err.status === 404) return `Error: no beta group with id ${args.group_id}. list_beta_groups shows them.`;
+    if (err instanceof ASCAPIError && err.status === 404) return `Error: no beta group with id ${args.group_id}.\n\nNext: the AI calls list_beta_groups with the app id, then retries with a group id from it.`;
     throw err;
   }
 
@@ -169,7 +169,7 @@ export async function inviteBetaTester(
       return addInternalTester(client, args);
     }
   } catch (err) {
-    if (err instanceof ASCAPIError && err.status === 404) return `Error: no beta group with id ${args.group_id}. list_beta_groups shows them.`;
+    if (err instanceof ASCAPIError && err.status === 404) return `Error: no beta group with id ${args.group_id}.\n\nNext: the AI calls list_beta_groups with the app id, then retries with a group id from it.`;
     throw err;
   }
 

@@ -172,7 +172,7 @@ export async function uploadBinary(
   // Check the file before asking to confirm: approving an upload of a path
   // that does not exist only wastes the human's yes.
   if (!existsSync(args.ipa_path)) {
-    return `IPA not found: ${args.ipa_path}. Nothing was uploaded. The AI runs build_and_archive first, then calls upload_binary with ipa_path set to the .ipa path it prints.`;
+    return `Error: IPA not found: ${args.ipa_path}. Nothing was uploaded.\n\nNext: the AI runs build_and_archive first, then calls upload_binary with ipa_path set to the .ipa path it prints.`;
   }
   if (!args.confirm) {
     return "This uploads a binary to App Store Connect (outward-facing). Re-run with confirm: true.";
