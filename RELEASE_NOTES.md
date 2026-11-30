@@ -1,3 +1,15 @@
+# v1.14.1: honest errors and a metadata diff that works on live apps
+
+Fixes from a full run of every tool against 13 real apps. Still 45 tools.
+
+Fixed:
+- `metadata_diff` works on a live app with nothing in preparation. It used to compare the live version with itself and say "only one version", even on apps with a long release history. Now it compares the newest version with the one before it and says so.
+- When a tool can't do what you asked, like a wrong group id, a wrong build id or a bad number, your agent now gets a real error with the next step in it. Before, some of these came back looking like normal answers.
+- `upload_binary` checks the .ipa exists before it asks you to confirm the upload.
+- The free tier's setup text said 35 tools need Pro. It's 39 of the 45.
+
+Existing users need nothing from this release.
+
 # v1.14.0: capabilities, and no gaps left from the first submission
 
 The last gap we hit shipping a new app is closed, and a paying user who goes offline keeps Pro as long as Polar keeps trying their card. Still 45 tools.
