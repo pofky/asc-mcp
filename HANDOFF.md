@@ -1,8 +1,17 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-11-22. Branch `master`.
+Updated 2026-11-30. Branch `master`.
 
 ## Where things stand
+
+**30 Nov: full real-Apple audit of published 1.14.0; 3 bugs fixed on master, unreleased (v1.14.1 notes written, waits for the operator's npm 2FA).**
+
+- **Audit (published 1.14.0, real key, all 13 apps):** 156/156 per-app read calls OK, account tools OK, 16 write tools previewed without confirm (none wrote), setup mode (3 tools, bad Issuer ID refused), free preview countdown 5 then paywall, 404 contract. Live: npm 1.14.0, site 200, worker /health 200.
+- **Fixed on master (`8277cfa`, local, not pushed):** (1) `metadata_diff` compared a live version with itself and said "only one version" on 7 of 13 apps; now newest vs previous, by createdDate, same platform only. (2) 14 failed replies went out without `isError`; the wrapper in `src/index.ts` now flags any reply `previewReplyKind` calls failed, each has a `Next:` line. (3) `upload_binary` asked to confirm a missing .ipa. Tests 757/757 (`tests/failure-flag.test.ts` drives the built server over stdio, `tests/metadata-diff-pairing.test.ts`). Re-driven on real Apple from local `dist/`: 156/156 reads OK, every changed error path returns isError + Next.
+- **Release 1.14.1 next sitting with the operator:** `npm run release` (needs `RELEASE_NOTES.md` starting v1.14.1, done), then the usual surfaces (registry, GitHub release .mcpb, site version, Glama sync).
+- **Not driven on real Apple yet:** adding a tester to a real group and assigning a build through the tools (no app has a beta group).
+- **D1, 30 Nov:** row 17 renewed 29 Nov to 29 Dec, then canceled 22 min later (period end): 4 paid after 29 Dec. Row 96 trial ended 26 Nov unconverted. No trials since 19 Nov.
+- **Side finding for the operator:** RepEater 1.2 has no promotional text in any locale (1.1 had it).
 
 **22 Nov: health check, every surface green; the binding constraint is search visibility, now partly fixed.**
 
