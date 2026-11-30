@@ -169,11 +169,13 @@ export async function uploadBinary(
 ): Promise<string> {
   const gate = requirePro(tier, "Uploading a binary", "upload_binary");
   if (gate) return gate;
-  if (!args.confirm) {
-    return "This uploads a binary to App Store Connect (outward-facing). Re-run with confirm: true.";
-  }
+  // Check the file before asking to confirm: approving an upload of a path
+  // that does not exist only wastes the human's yes.
   if (!existsSync(args.ipa_path)) {
     return `IPA not found: ${args.ipa_path}. Nothing was uploaded. The AI runs build_and_archive first, then calls upload_binary with ipa_path set to the .ipa path it prints.`;
+  }
+  if (!args.confirm) {
+    return "This uploads a binary to App Store Connect (outward-facing). Re-run with confirm: true.";
   }
 
   const altool = await run("xcrun", ["-f", "altool"]);
