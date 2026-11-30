@@ -110,7 +110,7 @@ export async function updateVersionMetadata(
   check("name", args.name);
   check("subtitle", args.subtitle);
   if (overLimit.length) {
-    return `Refusing to write, over Apple's character limits:\n- ${overLimit.join("\n- ")}`;
+    return `Error: refusing to write, over Apple's character limits:\n- ${overLimit.join("\n- ")}`;
   }
 
   // 1. Find the editable version for this app.

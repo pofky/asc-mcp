@@ -128,7 +128,7 @@ export async function setupAppStoreSigning(
   const app = Array.isArray(appRes.data) ? appRes.data[0] : appRes.data;
   const appBundle = (app as { attributes?: { bundleId?: string } })?.attributes?.bundleId;
   if (!appBundle) {
-    return "Could not resolve the app's bundle id, so no profiles were installed. The AI checks app_id with list_apps and calls setup_app_store_signing again.";
+    return "Error: could not resolve the app's bundle id, so no profiles were installed. The AI checks app_id with list_apps and calls setup_app_store_signing again.";
   }
 
   const profRes = await client.getAll<ProfileAttrs>("/v1/profiles", {

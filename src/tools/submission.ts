@@ -197,7 +197,7 @@ export async function setAppPrice(
   if (gate) return gate;
 
   if (!Number.isFinite(args.price_usd) || args.price_usd < 0) {
-    return `Refusing to set a price of ${args.price_usd}. Use 0 for free, or a USA price in dollars.`;
+    return `Error: refusing to set a price of ${args.price_usd}. Use 0 for free, or a USA price in dollars. Nothing was changed.\n\nNext: the AI asks the human for the price and calls set_app_price again.`;
   }
 
   // Setting a first price is a submission step. Changing one reaches buyers at

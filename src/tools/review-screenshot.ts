@@ -41,7 +41,7 @@ async function reserveUploadCommit(
     data: { type: reserveType, attributes: { fileName, fileSize }, relationships },
   });
   if (!reserve || Array.isArray(reserve.data)) {
-    return `Reservation failed for ${fileName}: Apple did not accept the upload request. ${RETRY_HINT}`;
+    return `Error: reservation failed for ${fileName}: Apple did not accept the upload request. ${RETRY_HINT}`;
   }
   const id = reserve.data.id;
   const ops = reserve.data.attributes.uploadOperations ?? [];
@@ -51,7 +51,7 @@ async function reserveUploadCommit(
     const headers: Record<string, string> = {};
     for (const h of op.requestHeaders ?? []) headers[h.name] = h.value;
     const put = await fetch(op.url, { method: op.method, headers, body: chunk });
-    if (!put.ok) return `Chunk upload failed for ${fileName} (HTTP ${put.status}). ${RETRY_HINT}`;
+    if (!put.ok) return `Error: chunk upload failed for ${fileName} (HTTP ${put.status}). ${RETRY_HINT}`;
   }
 
   const checksum = createHash("md5").update(data).digest("hex");
@@ -80,7 +80,7 @@ export async function setIapReviewScreenshot(
   const gate = requirePro(tier, "Uploading an IAP review screenshot", "set_iap_review_screenshot");
   if (gate) return gate;
 
-  if (!existsSync(args.file)) return `File not found: ${args.file}`;
+  if (!existsSync(args.file)) return `Error: file not found: ${args.file}. Nothing was uploaded.\n\nNext: the AI calls set_iap_review_screenshot again with file set to an existing PNG or JPEG path.`;
 
   // Look for the product among subscriptions first, then one-time IAPs.
   const groupsRes = await client.get<Record<string, never>>(

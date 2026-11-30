@@ -1,7 +1,7 @@
 /**
  * A reply the tool itself reports as failed ("Error: ...", "No app with id ...")
  * reaches the client with isError: true and a Next: line, the same as a thrown
- * error. Before 1.14.1 thirteen such replies went out as ordinary answers.
+ * error. Before 1.14.1 over forty such replies went out as ordinary answers.
  * Driven over the wire against the built server, Pro and free.
  */
 import { describe, it, expect, beforeAll, afterEach } from "vitest";
@@ -77,6 +77,13 @@ describe("failed replies are flagged as errors over the wire", () => {
       ["release_notes", { project_path: fixtureRepo(), since_tag: "-bad" }],
       ["list_apps", { limit: 0 }],
       ["daily_briefing", { days: 0 }],
+      ["upload_binary", { ipa_path: "/nonexistent-asc.ipa" }],
+      ["build_and_archive", { project_path: "/nonexistent-asc.xcodeproj", scheme: "X", export_options_plist: "/nonexistent.plist" }],
+      ["set_iap_review_screenshot", { app_id: "1", product_id: "p", file: "/nonexistent-asc.png" }],
+      ["upload_screenshots", { app_id: "1", display_type: "APP_IPHONE_67", files: ["/nonexistent-asc.png"] }],
+      ["register_bundle_id", { identifier: "bad id", name: "X" }],
+      ["register_bundle_id", { identifier: "app.example.x", name: "X", capabilities: ["NOPE"] }],
+      ["set_app_price", { app_id: "1", price_usd: -1 }],
     ] as const) {
       const r = await call(c, name, args);
       expect(r.isError, `${name} ${JSON.stringify(args)}: ${r.content[0].text}`).toBe(true);

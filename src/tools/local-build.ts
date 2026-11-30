@@ -72,18 +72,18 @@ export async function buildAndArchive(
 
   const xcodebuild = await run("xcrun", ["-f", "xcodebuild"]);
   if (!xcodebuild.ok) {
-    return "xcodebuild not found. Install Xcode and run `xcode-select --install`.";
+    return "Error: xcodebuild not found, so nothing was built.\n\nNext: the human installs Xcode and runs `xcode-select --install`, then the AI calls build_and_archive again.";
   }
   if (!existsSync(args.project_path)) {
     return (
-      `Project not found: ${args.project_path}. Nothing was built. ` +
-      "The AI calls build_and_archive again with project_path set to the full path of the .xcodeproj, or of the .xcworkspace together with workspace: true."
+      `Error: project not found: ${args.project_path}. Nothing was built.\n\n` +
+      "Next: the AI calls build_and_archive again with project_path set to the full path of the .xcodeproj, or of the .xcworkspace together with workspace: true."
     );
   }
   if (!existsSync(args.export_options_plist)) {
     return (
-      `ExportOptions.plist not found: ${args.export_options_plist}. Nothing was built. ` +
-      "The AI calls setup_app_store_signing to create one, then calls build_and_archive again with export_options_plist set to the path it prints."
+      `Error: ExportOptions.plist not found: ${args.export_options_plist}. Nothing was built.\n\n` +
+      "Next: the AI calls setup_app_store_signing to create one, then calls build_and_archive again with export_options_plist set to the path it prints."
     );
   }
 
@@ -92,8 +92,8 @@ export async function buildAndArchive(
     const pre = await run(cmd, rest, { cwd: dirname(args.project_path) });
     if (!pre.ok) {
       return (
-        `The pre-build command (${args.pre_build_command.join(" ")}) failed, so nothing was archived:\n${tail(pre.out)}\n\n` +
-        "The human fixes the project definition or installs the tool, then the AI calls build_and_archive again."
+        `Error: the pre-build command (${args.pre_build_command.join(" ")}) failed, so nothing was archived:\n${tail(pre.out)}\n\n` +
+        "Next: the human fixes the project definition or installs the tool, then the AI calls build_and_archive again."
       );
     }
   }
@@ -113,8 +113,8 @@ export async function buildAndArchive(
   ]);
   if (!archive.ok) {
     return (
-      `Archive failed, so no .ipa was made:\n${tail(archive.out)}\n\n` +
-      "If the log mentions signing or provisioning, the AI calls setup_app_store_signing and then build_and_archive again. " +
+      `Error: archive failed, so no .ipa was made:\n${tail(archive.out)}\n\n` +
+      "Next: if the log mentions signing or provisioning, the AI calls setup_app_store_signing and then build_and_archive again. " +
       "If it shows a code or build error, the human fixes it in Xcode, then the AI calls build_and_archive again."
     );
   }
@@ -134,8 +134,8 @@ export async function buildAndArchive(
   ]);
   if (!exported.ok) {
     return (
-      `Export failed. The archive was built but no .ipa was made:\n${tail(exported.out)}\n\n` +
-      "This is usually a signing mismatch. The AI calls setup_app_store_signing to regenerate ExportOptions.plist, then build_and_archive again with the path it prints."
+      `Error: export failed. The archive was built but no .ipa was made:\n${tail(exported.out)}\n\n` +
+      "Next: this is usually a signing mismatch. The AI calls setup_app_store_signing to regenerate ExportOptions.plist, then build_and_archive again with the path it prints."
     );
   }
 
@@ -146,7 +146,7 @@ export async function buildAndArchive(
         .filter((x) => x.mtime >= exportStarted)
         .sort((a, b) => b.mtime - a.mtime)
     : [];
-  if (!ipas.length) return `Export reported success but produced no .ipa in ${exportDir}.`;
+  if (!ipas.length) return `Error: export reported success but produced no .ipa in ${exportDir}.\n\nNext: the AI calls setup_app_store_signing to regenerate ExportOptions.plist, then build_and_archive again.`;
   const ipa = ipas[0].f;
   return (
     `Built and exported ${ipa}\n` +
@@ -179,7 +179,7 @@ export async function uploadBinary(
   }
 
   const altool = await run("xcrun", ["-f", "altool"]);
-  if (!altool.ok) return "altool not found. Install Xcode command line tools.";
+  if (!altool.ok) return "Error: altool not found, so nothing was uploaded.\n\nNext: the human installs Xcode or its command line tools (xcode-select --install), then the AI calls upload_binary again.";
 
   const platform = args.platform || "ios";
   const result = await run("xcrun", [
@@ -192,8 +192,8 @@ export async function uploadBinary(
   ]);
   if (!result.ok) {
     return (
-      `Upload failed, so Apple has no new build:\n${tail(result.out)}\n\n` +
-      "If the log says the bundle version was already used, the human raises the build number (CFBundleVersion) where the project defines it: in Xcode, in the project file, in a build setting such as CURRENT_PROJECT_VERSION (for a generated project, in project.yml or Project.swift, then regenerate), or in Info.plist. Then the AI runs build_and_archive and upload_binary again. " +
+      `Error: upload failed, so Apple has no new build:\n${tail(result.out)}\n\n` +
+      "Next: if the log says the bundle version was already used, the human raises the build number (CFBundleVersion) where the project defines it: in Xcode, in the project file, in a build setting such as CURRENT_PROJECT_VERSION (for a generated project, in project.yml or Project.swift, then regenerate), or in Info.plist. Then the AI runs build_and_archive and upload_binary again. " +
       "Otherwise the AI calls upload_binary again with confirm: true."
     );
   }

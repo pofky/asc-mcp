@@ -64,7 +64,7 @@ export async function setAppAvailability(
 
   if (args.except_territories?.length && args.territories !== undefined) {
     return (
-      "Nothing was changed: except_territories works with all_territories: true, not with a territories list. " +
+      "Error: nothing was changed: except_territories works with all_territories: true, not with a territories list. " +
       "Either list the territories to keep, or pass all_territories: true with the ones to leave out."
     );
   }
@@ -79,7 +79,7 @@ export async function setAppAvailability(
   const except = args.except_territories ?? [];
   const unknown = [...(args.territories ?? []), ...except].filter((t) => !allIds.includes(t));
   if (unknown.length) {
-    return `Nothing was changed: ${unknown.join(", ")} ${unknown.length === 1 ? "is not a territory" : "are not territories"} Apple knows. Use three-letter codes such as USA, GBR, JPN.`;
+    return `Error: nothing was changed: ${unknown.join(", ")} ${unknown.length === 1 ? "is not a territory" : "are not territories"} Apple knows. Use three-letter codes such as USA, GBR, JPN.`;
   }
   // An empty array is a real instruction ("nowhere"), not a missing argument.
   const wanted = new Set(

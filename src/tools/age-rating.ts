@@ -127,10 +127,10 @@ export async function setAgeRating(
     }
   }
   if (bad.length) {
-    return `Refusing to write, invalid age-rating declarations:\n- ${bad.join("\n- ")}`;
+    return `Error: refusing to write, invalid age-rating declarations:\n- ${bad.join("\n- ")}`;
   }
   if (!Object.keys(attributes).length) {
-    return "No declarations provided. Pass at least one, e.g. { medicalOrTreatmentInformation: \"INFREQUENT_OR_MILD\" }.";
+    return "Error: no declarations provided. Pass at least one, e.g. { medicalOrTreatmentInformation: \"INFREQUENT_OR_MILD\" }.";
   }
 
   // The ageRatingDeclaration id + current attributes come from the app's
@@ -146,7 +146,7 @@ export async function setAgeRating(
   if (!appInfo) return noEditableAppInfoMessage(infos, "the age rating");
   const ardId = appInfo.raw.relationships?.ageRatingDeclaration?.data?.id;
   if (!ardId) {
-    return "Could not resolve the app's age-rating declaration. Confirm the app_id is correct.";
+    return "Error: could not resolve the app's age-rating declaration, so nothing was written.\n\nNext: the AI checks app_id with list_apps and calls set_age_rating again.";
   }
   const current = included?.find((x) => x.type === "ageRatingDeclarations" && x.id === ardId)?.attributes ?? {};
 

@@ -122,7 +122,7 @@ describe("new tools validate before any API call (pro tier)", () => {
       ),
     ).toContain("display_name too long"));
   it("set_iap_review_screenshot reports a missing file", async () =>
-    expect(await setIapReviewScreenshot(stubClient, { app_id: "1", product_id: "p", file: "/nope-xyz.png" }, "pro")).toContain("File not found"));
+    expect(await setIapReviewScreenshot(stubClient, { app_id: "1", product_id: "p", file: "/nope-xyz.png" }, "pro")).toContain("Error: file not found"));
   it("create_iap rejects an over-limit description", async () =>
     expect(
       await createIAP(
@@ -383,20 +383,20 @@ describe("set_app_availability territory semantics", () => {
   it("does not ask when nothing that is on gets turned off", async () => {
     const { client } = stubClient(true);
     const out = await setAppAvailability(client, { app_id: "1", territories: ["USA", "GBR", "JPN"] }, "pro");
-    expect(out).not.toContain("Nothing was changed");
+    expect(out).not.toMatch(/nothing was changed/i);
   });
 
   it("refuses a territory code Apple does not know, rather than turning the rest off", async () => {
     const { client, patched } = stubClient(true);
     const out = await setAppAvailability(client, { app_id: "1", territories: ["USA", "usa"], confirm: true }, "pro");
-    expect(out).toContain("Nothing was changed: usa is not a territory");
+    expect(out).toContain("Error: nothing was changed: usa is not a territory");
     expect(patched).toHaveLength(0);
   });
 
   it("does not ask on first setup, when there is nothing to lose", async () => {
     const { client } = stubClient(false);
     const out = await setAppAvailability(client, { app_id: "1", territories: ["USA"] }, "pro");
-    expect(out).not.toContain("Nothing was changed");
+    expect(out).not.toMatch(/nothing was changed/i);
   });
 
   it("refuses to touch availability without an explicit instruction", async () => {
@@ -426,7 +426,7 @@ describe("set_app_availability territory semantics", () => {
   it("rejects an unknown excepted territory and except with a list", async () => {
     const { client, patched } = stubClient(true);
     expect(await setAppAvailability(client, { app_id: "1", all_territories: true, except_territories: ["XXX"] }, "pro")).toContain("XXX is not a territory");
-    expect(await setAppAvailability(client, { app_id: "1", territories: ["USA"], except_territories: ["JPN"] }, "pro")).toContain("Nothing was changed");
+    expect(await setAppAvailability(client, { app_id: "1", territories: ["USA"], except_territories: ["JPN"] }, "pro")).toContain("Error: nothing was changed");
     expect(patched).toHaveLength(0);
   });
 
@@ -500,7 +500,7 @@ describe("set_app_price", () => {
   });
   it.each([-5, Number.NaN])("refuses a price of %s", async (price_usd) => {
     const { client, posts } = stub(false);
-    expect(await setAppPrice(client, { app_id: "1", price_usd }, "pro")).toContain("Refusing");
+    expect(await setAppPrice(client, { app_id: "1", price_usd }, "pro")).toContain("Error: refusing");
     expect(posts).toHaveLength(0);
   });
   it("names the nearest price point rather than charging it", async () => {

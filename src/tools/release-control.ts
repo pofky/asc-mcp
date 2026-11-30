@@ -98,7 +98,7 @@ export async function managePhasedRelease(
   const PHASED_TARGET = ["PENDING_DEVELOPER_RELEASE", "READY_FOR_SALE"];
   const candidates = versions.filter(Boolean);
   if (!candidates.length) {
-    return "Nothing was changed: no version found for this app. The AI checks app_id with list_apps, then calls review_status.";
+    return "Error: nothing was changed: no version found for this app.\n\nNext: the AI checks app_id with list_apps, then calls review_status.";
   }
   const version = candidates.find((v) => PHASED_TARGET.includes(v.attributes.appStoreState));
   if (!version) {

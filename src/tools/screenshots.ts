@@ -38,8 +38,8 @@ export function sizeRefusal(displayType: string, file: string, data: Buffer): st
   const ok = accepted.some(([w, h]) => (size.width === w && size.height === h) || (size.width === h && size.height === w));
   if (ok) return null;
   return (
-    `${basename(file)} is ${size.width}x${size.height}, which ${displayType} does not accept, so nothing was uploaded. ` +
-    `Accepted sizes (portrait or landscape): ${list}. The human or AI recaptures or resizes the screenshot, or picks the display_type that matches this size, then calls upload_screenshots again.`
+    `Error: ${basename(file)} is ${size.width}x${size.height}, which ${displayType} does not accept, so nothing was uploaded. ` +
+    `Accepted sizes (portrait or landscape): ${list}.\n\nNext: the human or AI recaptures or resizes the screenshot, or picks the display_type that matches this size, then calls upload_screenshots again.`
   );
 }
 
@@ -114,7 +114,7 @@ export async function uploadScreenshots(
     return 'No files provided. The AI calls upload_screenshots again with files as an array of absolute paths to PNG or JPEG files, in display order, for example ["/Users/name/shots/1.png", "/Users/name/shots/2.png"].';
   }
   const missing = args.files.filter((f) => !existsSync(f));
-  if (missing.length) return `File(s) not found:\n- ${missing.join("\n- ")}`;
+  if (missing.length) return `Error: file(s) not found, so nothing was uploaded:\n- ${missing.join("\n- ")}\n\nNext: the AI calls upload_screenshots again with paths that exist.`;
   // Check every file's pixel size before anything is reserved or deleted.
   for (const f of args.files) {
     const refusal = sizeRefusal(args.display_type, f, readFileSync(f));
@@ -202,7 +202,7 @@ export async function uploadScreenshots(
       },
     });
     if (!reserveRes || Array.isArray(reserveRes.data)) {
-      return `Reservation failed for ${fileName}: Apple did not accept the upload request. ${stoppedNote(uploaded, args.files, fileName, "upload_screenshots")}`;
+      return `Error: reservation failed for ${fileName}: Apple did not accept the upload request. ${stoppedNote(uploaded, args.files, fileName, "upload_screenshots")}`;
     }
     const shotId = reserveRes.data.id;
     const ops = reserveRes.data.attributes.uploadOperations ?? [];
@@ -214,7 +214,7 @@ export async function uploadScreenshots(
       for (const h of op.requestHeaders ?? []) headers[h.name] = h.value;
       const put = await fetch(op.url, { method: op.method, headers, body: chunk });
       if (!put.ok) {
-        return `Chunk upload failed for ${fileName} (HTTP ${put.status}). ${stoppedNote(uploaded, args.files, fileName, "upload_screenshots")}`;
+        return `Error: chunk upload failed for ${fileName} (HTTP ${put.status}). ${stoppedNote(uploaded, args.files, fileName, "upload_screenshots")}`;
       }
     }
 

@@ -75,7 +75,7 @@ describe("register_bundle_id capabilities", () => {
   it("rejects an unknown capability name before calling Apple", async () => {
     const f = capClient([]);
     const out = await registerBundleId(f.client, { identifier: "app.example.ios", name: "Example", capabilities: ["PUSH"], confirm: true }, "pro");
-    expect(out).toContain("Unknown capability type: PUSH");
+    expect(out).toContain("unknown capability type: PUSH");
     expect(out).toContain("PUSH_NOTIFICATIONS");
     expect(f.posts()).toHaveLength(0);
   });

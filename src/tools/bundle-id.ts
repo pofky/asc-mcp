@@ -109,16 +109,16 @@ export async function registerBundleId(
   const name = args.name.trim();
   const platform = args.platform ?? "IOS";
   if (!IDENTIFIER_RE.test(identifier)) {
-    return `"${identifier}" is not an explicit bundle id (reverse-DNS such as app.example.ios; no wildcard). Nothing was registered. The AI calls register_bundle_id again with a valid identifier.`;
+    return `Error: "${identifier}" is not an explicit bundle id (reverse-DNS such as app.example.ios; no wildcard). Nothing was registered.\n\nNext: the AI calls register_bundle_id again with a valid identifier.`;
   }
   if (!NAME_RE.test(name)) {
-    return `Name "${name}" has characters Apple rejects (letters, digits and spaces only). Nothing was registered. The AI calls register_bundle_id again with a plain name.`;
+    return `Error: name "${name}" has characters Apple rejects (letters, digits and spaces only). Nothing was registered.\n\nNext: the AI calls register_bundle_id again with a plain name.`;
   }
 
   const caps = [...new Set((args.capabilities ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean))];
   const unknown = caps.filter((c) => !(CAPABILITY_TYPES as readonly string[]).includes(c));
   if (unknown.length) {
-    return `Unknown capability type: ${unknown.join(", ")}. Nothing was changed. Apple's names are: ${CAPABILITY_TYPES.join(", ")}. The AI calls register_bundle_id again with names from that list.`;
+    return `Error: unknown capability type: ${unknown.join(", ")}. Nothing was changed. Apple's names are: ${CAPABILITY_TYPES.join(", ")}.\n\nNext: the AI calls register_bundle_id again with names from that list.`;
   }
 
   const existing = await findBundleId(client, identifier);

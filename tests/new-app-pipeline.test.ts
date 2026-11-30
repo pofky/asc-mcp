@@ -90,7 +90,7 @@ describe("build_and_archive", () => {
     writeFileSync(ipa, "");
     failOn = "altool";
     const out = await uploadBinary({ keyId: "k", issuerId: "i" }, { ipa_path: ipa, confirm: true }, "pro");
-    expect(out).toContain("Upload failed");
+    expect(out).toContain("Error: upload failed");
     expect(out).toContain("CURRENT_PROJECT_VERSION");
     expect(out).toContain("project.yml");
   });

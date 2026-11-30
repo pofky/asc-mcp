@@ -29,7 +29,7 @@ const AGREEMENT_HINT =
   "and accept the Paid Apps agreement, then add Tax and Banking details. Prices cannot be set until then.";
 
 function tooLong(tool: string, field: string, length: number, limit: number): string {
-  return `${field} too long: it is ${length} characters and Apple allows ${limit}. Nothing was created. The AI shortens it and calls ${tool} again with confirm: true.`;
+  return `Error: ${field} too long: it is ${length} characters and Apple allows ${limit}. Nothing was created.\n\nNext: the AI shortens it and calls ${tool} again with confirm: true.`;
 }
 
 /**
