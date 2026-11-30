@@ -48,7 +48,7 @@ export async function dailyBriefing(
   const gate = requirePro(tier, "Daily briefing", "daily_briefing");
   if (gate) return gate;
 
-  if (args.days !== undefined && !(args.days >= 1 && args.days <= 90)) return "Error: days must be between 1 and 90.";
+  if (args.days !== undefined && !(args.days >= 1 && args.days <= 90)) return "Error: days must be between 1 and 90.\n\nNext: the AI calls daily_briefing again with days from 1 to 90, or without days.";
   const lookbackDays = args.days ?? 3;
   const now = new Date();
   const today = now.toISOString().split("T")[0];

@@ -41,7 +41,7 @@ export async function listBuilds(
       .catch(() => false);
     return appExists
       ? "No builds found for this app. Upload one with upload_binary (or Xcode/Transporter) first."
-      : `No app with id ${args.app_id} in this account. Run list_apps to get the right app_id.`;
+      : `No app with id ${args.app_id} in this account.\n\nNext: the AI calls list_apps to get the right app_id, then retries.`;
   }
   const lines = builds.map((b) => {
     const a = b.attributes;
@@ -63,10 +63,10 @@ export async function waitForBuild(
 ): Promise<string> {
   const gate = requirePro(tier, "Waiting for a build", "wait_for_build");
   const wanted = args.build_number?.trim();
-  if (wanted !== undefined && !/^\d+(\.\d+){0,2}$/.test(wanted)) return "Error: build_number is the CFBundleVersion, digits and up to two dots (for example 2 or 1.0.3).";
+  if (wanted !== undefined && !/^\d+(\.\d+){0,2}$/.test(wanted)) return "Error: build_number is the CFBundleVersion, digits and up to two dots (for example 2 or 1.0.3).\n\nNext: the AI calls wait_for_build again with build_number set that way, or without it.";
   if (gate) return gate;
 
-  if (args.max_wait_seconds !== undefined && !(args.max_wait_seconds > 0)) return "Error: max_wait_seconds must be more than 0.";
+  if (args.max_wait_seconds !== undefined && !(args.max_wait_seconds > 0)) return "Error: max_wait_seconds must be more than 0.\n\nNext: the AI calls wait_for_build again with max_wait_seconds above 0, or without it.";
   const maxWait = Math.min(args.max_wait_seconds ?? 1800, 3600) * 1000;
   const poll = Math.max(args.poll_seconds ?? 30, 10) * 1000;
   const start = Date.now();

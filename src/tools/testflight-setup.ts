@@ -216,7 +216,7 @@ export async function setBetaTestInfo(
 
   if (whatsNew !== undefined && args.build_id) {
     const build = await optionalGet(client, `/v1/builds/${args.build_id}`, { "fields[builds]": "version" });
-    if (!build) return `Error: no build with id ${args.build_id}. list_builds shows them.`;
+    if (!build) return `Error: no build with id ${args.build_id}.\n\nNext: the AI calls list_builds with the app id, then retries with a build id from it.`;
     const buildLocale = await resolveLocale();
     if (!buildLocale) return NO_LOCALE;
     const existing = rows(await client.getAll<Record<string, unknown>>(`/v1/builds/${args.build_id}/betaBuildLocalizations`, { limit: "200" }))

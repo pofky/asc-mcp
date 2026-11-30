@@ -71,19 +71,19 @@ export async function releaseNotes(args: {
   if (gate) return gate;
   const cwd = args.project_path || process.cwd();
   if (!isDirectory(cwd)) {
-    return `Error: project_path is not a directory: ${cwd}`;
+    return `Error: project_path is not a directory: ${cwd}\n\nNext: the AI calls release_notes again with project_path set to the app's git project folder.`;
   }
   const maxCommits = clampMaxCommits(args.max_commits);
 
   if (args.since_tag && !SAFE_TAG.test(args.since_tag)) {
-    return "Error: since_tag must be a git tag or revision (letters, digits and . _ / - + ~ ^ @ { }, starting with a letter or digit).";
+    return "Error: since_tag must be a git tag or revision (letters, digits and . _ / - + ~ ^ @ { }, starting with a letter or digit).\n\nNext: the AI calls release_notes again with a tag that exists, or without since_tag to use the latest tag.";
   }
 
   // Check if this is a git repo
   try {
     git(cwd, ["rev-parse", "--is-inside-work-tree"]);
   } catch {
-    return `Error: not a git repository (${cwd}). The AI calls release_notes again with project_path set to the app's git project folder.`;
+    return `Error: not a git repository (${cwd}).\n\nNext: the AI calls release_notes again with project_path set to the app's git project folder.`;
   }
 
   // Find the base tag to diff from
@@ -106,8 +106,8 @@ export async function releaseNotes(args: {
     commits = git(cwd, logArgs).trim();
   } catch {
     return args.since_tag
-      ? `Error: could not read git log. since_tag "${args.since_tag}" may not exist in ${cwd}. The AI calls release_notes again with a tag that exists, or without since_tag to use the latest tag.`
-      : `Error: could not read git log in ${cwd}. The AI calls release_notes again with project_path set to the app's git project folder.`;
+      ? `Error: could not read git log. since_tag "${args.since_tag}" may not exist in ${cwd}.\n\nNext: the AI calls release_notes again with a tag that exists, or without since_tag to use the latest tag.`
+      : `Error: could not read git log in ${cwd}.\n\nNext: the AI calls release_notes again with project_path set to the app's git project folder.`;
   }
 
   if (!commits) {

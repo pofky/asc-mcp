@@ -9,6 +9,9 @@ import { platformLabel, renderReport, type ReportSection } from "./report.js";
 import type { Finding, ProbeResults, ProjectInput, RecordSnapshot } from "./types.js";
 import { probeUrls, type ProbeOptions } from "./url-probe.js";
 
+
+const PREFLIGHT_RETRY_NEXT = "Next: the AI runs release_preflight again in a minute. If it fails the same way, the AI runs asc_setup_check.";
+
 export interface PreflightArgs {
   app_id: string;
   project_path?: string;
@@ -65,15 +68,15 @@ export async function runPreflight(client: ASCClient, args: PreflightArgs, deps:
   } catch (err) {
     // Without the version list there is nothing to audit. The "Error" prefix is
     // what returns a free user's preview call (`safe` in src/index.ts).
-    return `Error: could not read this app's versions, so no audit ran. ${explainFailure(err)}`;
+    return `Error: could not read this app's versions, so no audit ran. ${explainFailure(err)}\n\n${PREFLIGHT_RETRY_NEXT}`;
   }
   if (!record.versions.length) {
     return args.platform
-      ? `Error: this app has no ${platformLabel(args.platform)} version. Call release_preflight without platform, or create_version to start one.`
-      : "Error: this app has no App Store versions yet, so there is nothing to audit. create_version starts one.";
+      ? `Error: this app has no ${platformLabel(args.platform)} version.\n\nNext: the AI calls release_preflight without platform, or create_version to start one.`
+      : "Error: this app has no App Store versions yet, so there is nothing to audit.\n\nNext: the AI calls create_version to start one, then release_preflight again.";
   }
   const down = appleIsDown(record);
-  if (down) return `Error: App Store Connect did not answer any of this audit's requests, so no verdict is given. ${down}`;
+  if (down) return `Error: App Store Connect did not answer any of this audit's requests, so no verdict is given. ${down}\n\n${PREFLIGHT_RETRY_NEXT}`;
 
   const bundleId = record.app.ok ? record.app.value.bundleId : null;
   const [probes, project] = await Promise.all([

@@ -26,7 +26,7 @@ export async function listApps(
   client: ASCClient,
   args: { limit?: number },
 ): Promise<string> {
-  if (args.limit !== undefined && !(args.limit >= 1)) return "Error: limit must be between 1 and 200.";
+  if (args.limit !== undefined && !(args.limit >= 1)) return "Error: limit must be between 1 and 200.\n\nNext: the AI calls list_apps again with limit from 1 to 200, or without limit.";
   const limit = Math.min(args.limit ?? 50, 200);
   const response = await client.get<AppAttributes>("/v1/apps", {
     "fields[apps]": "name,bundleId,sku,primaryLocale",
