@@ -6,6 +6,7 @@ interface VersionAttributes {
   versionString: string;
   platform: string;
   appStoreState: string;
+  createdDate?: string;
 }
 
 interface LocalizationAttributes {
@@ -17,6 +18,9 @@ interface LocalizationAttributes {
   supportUrl: string | null;
   marketingUrl: string | null;
 }
+
+
+const METADATA_NEXT = "Next: the AI calls metadata_diff again in a minute. If it fails the same way, the AI calls asc_setup_check.";
 
 export const metadataDiffDefinition = {
   name: "metadata_diff",
@@ -84,14 +88,21 @@ export async function metadataDiff(
   const versionsResp = await client.get<VersionAttributes>(
     `/v1/apps/${args.app_id}/appStoreVersions`,
     {
-      "fields[appStoreVersions]": "versionString,platform,appStoreState",
+      "fields[appStoreVersions]": "versionString,platform,appStoreState,createdDate",
       limit: "10",
     },
   );
 
-  const versions = Array.isArray(versionsResp.data)
-    ? versionsResp.data
-    : [versionsResp.data];
+  // Newest first by creation date; Apple's list order is not documented.
+  const versions = (Array.isArray(versionsResp.data) ? versionsResp.data : [versionsResp.data])
+    .map((v, i) => ({ v, i }))
+    .sort((a, b) => {
+      const ta = Date.parse(a.v.attributes.createdDate ?? "");
+      const tb = Date.parse(b.v.attributes.createdDate ?? "");
+      if (Number.isNaN(ta) || Number.isNaN(tb)) return a.i - b.i;
+      return tb - ta;
+    })
+    .map(({ v }) => v);
 
   if (versions.length < 2) {
     if (versions.length === 1) {
@@ -121,15 +132,24 @@ export async function metadataDiff(
     pendingStates.includes(v.attributes.appStoreState),
   );
 
-  // Fall back to comparing the two most recent versions
-  const olderVersion = liveVersion || versions[1];
+  // The version being prepared against the live one. With nothing being
+  // prepared, the newest version against the one before it on the same
+  // platform. (Comparing the live version with itself used to report "only
+  // one version" for every live app with a release history.)
   const newerVersion = pendingVersion || versions[0];
+  const samePlatform = (v: (typeof versions)[number]) =>
+    v.id !== newerVersion.id && v.attributes.platform === newerVersion.attributes.platform;
+  const olderVersion =
+    liveVersion && samePlatform(liveVersion) ? liveVersion : versions.find(samePlatform);
 
-  if (olderVersion.id === newerVersion.id) {
+  if (!olderVersion) {
     return "This app has only one version, so there is nothing to compare yet.";
   }
 
   let result = `## Metadata Diff\n\n`;
+  if (!pendingVersion) {
+    result += `No version is being prepared, so this compares the newest version with the one before it. create_version starts the next one.\n\n`;
+  }
   result += `**Comparing**: v${olderVersion.attributes.versionString} (${olderVersion.attributes.appStoreState}) `;
   result += `-> v${newerVersion.attributes.versionString} (${newerVersion.attributes.appStoreState})\n\n`;
 
@@ -141,14 +161,14 @@ export async function metadataDiff(
     olderLocs = await getLocalizations(client, olderVersion.id);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return `Could not fetch localizations for v${olderVersion.attributes.versionString}: ${msg}`;
+    return `Could not fetch localizations for v${olderVersion.attributes.versionString}: ${msg}\n\n${METADATA_NEXT}`;
   }
 
   try {
     newerLocs = await getLocalizations(client, newerVersion.id);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    return `Could not fetch localizations for v${newerVersion.attributes.versionString}: ${msg}`;
+    return `Could not fetch localizations for v${newerVersion.attributes.versionString}: ${msg}\n\n${METADATA_NEXT}`;
   }
 
   // Compare each locale
