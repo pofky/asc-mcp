@@ -137,7 +137,9 @@ describe("outward-facing control tools require confirm on pro", () => {
   it("release_version refuses without confirm", async () =>
     expect(await releaseVersion(stubClient, { app_id: "1" }, "pro")).toContain("confirm: true"));
   it("upload_binary refuses without confirm", async () =>
-    expect(await uploadBinary({ keyId: "k", issuerId: "i" }, { ipa_path: "/x.ipa" }, "pro")).toContain("confirm: true"));
+    expect(await uploadBinary({ keyId: "k", issuerId: "i" }, { ipa_path: "package.json" }, "pro")).toContain("confirm: true"));
+  it("upload_binary names a missing .ipa before asking to confirm", async () =>
+    expect(await uploadBinary({ keyId: "k", issuerId: "i" }, { ipa_path: "/x.ipa" }, "pro")).toContain("IPA not found"));
 });
 
 describe("input validation before any API/shell call (pro tier)", () => {
