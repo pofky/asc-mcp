@@ -85,3 +85,36 @@ processes and reports what it did next turn. It does not act on Bash or
 any other built-in tool. If the hang persists, `pkill -9 -f idb_companion` or restart the simulator.
 See `lessons-learned.md` L-007, L-010.
 <!-- AUTOPILOT:END -->
+
+# START HERE (next session, written 2026-11-30)
+
+State: v1.14.0 is live everywhere. master is 7 commits ahead of origin with
+v1.14.1 (unpushed, unpublished): metadata_diff fix on live apps, isError on
+failed replies, upload_binary checks the .ipa first. 757/757 tests, driven on
+real Apple across all 13 apps. Full detail: top of `HANDOFF.md` (30 Nov entry).
+
+Next steps, in order:
+1. **Release 1.14.1, operator present** (npm web 2FA needs them at the laptop,
+   and the token lasts hours: publish in the same sitting as the release
+   commit). `git status` clean, `npm run build`, full suite via
+   `autopilot heavy run`, then `npm run release` (RELEASE_NOTES.md already
+   starts with v1.14.1). npm 2FA only shows under a pty:
+   `script -q <log> npm publish --access public --auth-type=web`.
+2. **Check every surface after release:** npm `latest` 1.14.1, MCP registry
+   workflow success + isLatest, GitHub release with `.mcpb`, site version
+   string, Glama (admin/releases, press Sync Server if it lags). Then drive the
+   published package from a clean HOME (setup mode 3 tools) and with the real
+   key (45 tools, `metadata_diff` on a live app shows a diff).
+3. **Close the one untested flow:** add a tester to a beta group and assign a
+   build through the tools on real Apple (needs a beta group; use the private
+   test app, never name it in this repo). Ask the operator before creating a
+   group on a live app.
+4. **Growth is the real problem, not the code:** no trials since 19 Nov, row
+   96 trial lapsed unpaid, row 17 cancels at 29 Dec (4 paid after). Re-check
+   `site:asc-mcp.pages.dev` on Google and Bing (indexing fixed 22 Nov), retry
+   Google "Request indexing" for the two `/writing/` pages, check TensorBlock
+   PR #6639 and Cline issue #4019, PulseMCP listing still stale.
+5. Tell the operator: RepEater 1.2 lost its promotional text in every locale.
+
+Delete this section once step 1 and 2 are done, and record the result in
+HANDOFF.md.
