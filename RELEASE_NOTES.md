@@ -1,3 +1,10 @@
+# v1.14.2: setup errors reach your agent as errors
+
+Fixed:
+- `asc_connect` refusing a wrong Issuer ID or a missing key now comes back as an error, so your agent stops and asks instead of reading it as success.
+
+Existing users need nothing from this release.
+
 # v1.14.1: a security fix, honest errors and a metadata diff that works on live apps
 
 Fixes from a full run of every tool against 13 real apps. Still 45 tools.

@@ -1,8 +1,16 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-11-30. Branch `master`.
+Updated 2026-12-01. Branch `master`.
 
 ## Where things stand
+
+**1 Dec: 1.14.1 is live on every surface. One fix on master for 1.14.2 (unreleased).**
+
+- **Live, verified 1 Dec:** npm `latest` 1.14.1 (published ~04:19 UTC after one approved 2FA link; two earlier links expired unattended), tag `v1.14.1` on `8779352`, GitHub release with `build/asc-mcp-1.14.1.mcpb` (manifest 1.14.1), MCP registry 1.14.1 isLatest (workflow 46574917033 success), site `3f1cbca8` (v1.14.1 in hero, footer, JSON-LD, llms.txt; /, /privacy, /terms, /writing, sitemap, favicon 200).
+- **What shipped:** the 30 Nov fixes, plus my review fix `0b67790` (about 30 more failure replies in build, upload, screenshots, signing, pricing, availability, bundle id, IAP, age rating did not start with `Error:` so went out without isError; all now flagged with Next lines), plus the autonomous PRD 0008 security fix (`4b588d4`: `build_and_archive` runs only `xcodegen generate` or `tuist generate --no-open` via `pre_build`; free-form `pre_build_command` refused). The autonomous commits landed on master after the release commit `cf0c99d` but before the publish, so npm carries them; HEAD build diffed identical to the npm tarball, 774/774 tests on HEAD.
+- **Driven on the published 1.14.1 package against real Apple:** clean HOME gives 3 tools; real key gives 45 tools and Pro; `metadata_diff` gives a diff on all 6 of 13 apps that have more than one version (the other 7 truly have one); a `pre_build_command` of `sh -c touch /tmp/pwned-asc` is refused and no file appears; upload_binary missing .ipa, list_builds bad app, negative price, bad bundle id, unknown beta group all return isError with a Next line.
+- **Unreleased on master (1.14.2):** setup-mode `asc_connect` refusing a bad Issuer ID returned without isError (found driving the published package). Fixed in `src/index.ts`, wire test in `tests/failure-flag.test.ts`, notes at the top of RELEASE_NOTES.md. Release with the operator at the key.
+- **Still not driven on real Apple:** adding a tester to a real beta group and assigning a build (no app has a beta group; ask before creating one on a live app).
 
 **30 Nov: full real-Apple audit of published 1.14.0; 3 bugs fixed on master, unreleased (v1.14.1 notes written, waits for the operator's npm 2FA).**
 

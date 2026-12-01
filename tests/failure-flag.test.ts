@@ -114,3 +114,16 @@ describe("every reply the gate counts as failed names the next step", () => {
     "Could not fetch localizations for v1.0: boom\n\nNext: x",
   ])("%s", (text) => expect(previewReplyKind(text)).toBe("failed"));
 });
+
+describe("setup mode", () => {
+  it("a refused asc_connect is flagged as an error", async () => {
+    const home = mkdtempSync(join(tmpdir(), "asc-failflag-setup-"));
+    client = new Client({ name: "t", version: "1" });
+    await client.connect(
+      new StdioClientTransport({ command: process.execPath, args: [ENTRY], env: { PATH: process.env.PATH ?? "", HOME: home, USERPROFILE: home }, stderr: "ignore" }),
+    );
+    const r = await call(client, "asc_connect", { issuer_id: "not-a-uuid" });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("Nothing was changed");
+  }, 20_000);
+});

@@ -218,7 +218,8 @@ async function runSetupMode() {
       connecting = true;
       try {
         const result = await connectAccount(args);
-        if (!result.ok) return text(result.message);
+        // A refused connect is a failure the agent must act on, flagged like any other.
+        if (!result.ok) return { ...text(result.message), isError: true };
 
         const config: ASCConfig = { ...result.config, licenseKey: process.env.ASC_LICENSE_KEY };
         const tier = await startupTier(config);
