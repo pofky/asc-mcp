@@ -54,3 +54,10 @@ Reachable on the free 7-day trial (Pro gate only).
 - The red test above passes.
 - Drive the published build from a clean HOME. Calling build_and_archive with `pre_build_command: ["sh","-c","touch /tmp/asc-pwned"]` is refused and `/tmp/asc-pwned` is absent.
 - Re-run the security scanner. This finding moves to RESOLVED.
+
+## Amendment A1 (2026-12-01, implementation)
+- Fix step 1 taken, step 2 not: `pre_build` is a closed enum mapped to fixed argv in `PRE_BUILD_COMMANDS` (`src/tools/local-build.ts`). No confirm gate: nothing free-form is left to confirm. `pre_build_command` stays in the schema only so old agents get a refusal with a Next line; it is accepted when it equals one fixed argv exactly. No `--spec` flag: xcodegen finds `project.yml` in the project folder.
+- The generator runs with PATH stripped of relative and empty entries, so a file named `xcodegen` in the project folder cannot stand in for it (architect review).
+- Fix step 3 (`openWorldHint: true` on this tool only) dropped. The MCP spec defaults `openWorldHint` to true and `toolMeta` never sets it false, so clients that follow the spec already treat the tool as open-world; `destructiveHint: true` is the hint clients act on. Setting `openWorldHint` deliberately for every tool, with a test, is a separate change.
+- Residual risk, stated in the tool description, guide and README: building a project runs its own build scripts and generator hooks (xcodegen preGenCommand, tuist Project.swift, Xcode Run Script phases). Build only projects you trust.
+- Shipped in the unpublished v1.14.1 notes rather than a new version, so the operator's planned 1.14.1 release carries the fix. Push this branch only in the same sitting as the npm publish: the PRD in the public repo describes the hole in published 1.14.0.

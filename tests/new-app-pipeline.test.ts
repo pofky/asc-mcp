@@ -8,11 +8,11 @@ import { mkdtempSync, writeFileSync, mkdirSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const execCalls: { cmd: string; args: string[]; cwd?: string }[] = [];
+const execCalls: { cmd: string; args: string[]; cwd?: string; env?: NodeJS.ProcessEnv }[] = [];
 let failOn: string | null = null;
 vi.mock("node:child_process", () => ({
-  execFile: (cmd: string, args: string[], opts: { cwd?: string }, cb: (e: Error | null, o: string, s: string) => void) => {
-    execCalls.push({ cmd, args, cwd: opts?.cwd });
+  execFile: (cmd: string, args: string[], opts: { cwd?: string; env?: NodeJS.ProcessEnv }, cb: (e: Error | null, o: string, s: string) => void) => {
+    execCalls.push({ cmd, args, cwd: opts?.cwd, env: opts?.env });
     const key = args[0] === "-exportArchive" ? "export" : args[0];
     if (failOn && (failOn === key || failOn === cmd)) return cb(new Error("x"), "", "boom");
     if (args.includes("-exportArchive")) {
@@ -24,7 +24,7 @@ vi.mock("node:child_process", () => ({
   },
 }));
 
-import { buildAndArchive, uploadBinary } from "../src/tools/local-build.js";
+import { buildAndArchive, uploadBinary, preBuildEnv } from "../src/tools/local-build.js";
 import { uploadScreenshots, sizeRefusal } from "../src/tools/screenshots.js";
 import { setAgeRating } from "../src/tools/age-rating.js";
 import { readImageSize } from "../src/image-size.js";
@@ -68,22 +68,95 @@ describe("build_and_archive", () => {
     expect(execCalls.find((c) => c.args[0] === "archive")!.args).toContain("-allowProvisioningUpdates");
   });
 
-  it("runs pre_build_command first in the project folder, without a shell", async () => {
-    await buildAndArchive({ ...base(), pre_build_command: ["xcodegen", "generate"] }, "pro");
+  it("runs pre_build: xcodegen first in the project folder, without a shell", async () => {
+    const out = await buildAndArchive({ ...base(), pre_build: "xcodegen" }, "pro");
     const gen = execCalls.findIndex((c) => c.cmd === "xcodegen");
     const arch = execCalls.findIndex((c) => c.args[0] === "archive");
     expect(gen).toBeGreaterThan(-1);
     expect(gen).toBeLessThan(arch);
     expect(execCalls[gen].args).toEqual(["generate"]);
     expect(execCalls[gen].cwd).toBe(dir);
+    expect(out).toContain("Ran xcodegen generate before building.");
+  });
+
+  it("runs the generator with no relative PATH entry, so a file in the project cannot stand in for it", async () => {
+    const saved = process.env.PATH;
+    process.env.PATH = ".:/usr/bin::bin:/opt/homebrew/bin";
+    try {
+      await buildAndArchive({ ...base(), pre_build: "xcodegen" }, "pro");
+    } finally {
+      process.env.PATH = saved;
+    }
+    expect(execCalls.find((c) => c.cmd === "xcodegen")!.env?.PATH).toBe("/usr/bin:/opt/homebrew/bin");
+    expect(preBuildEnv({ PATH: undefined }).PATH).toBe("");
+  });
+
+  it("runs pre_build: tuist as tuist generate --no-open", async () => {
+    await buildAndArchive({ ...base(), pre_build: "tuist" }, "pro");
+    const gen = execCalls.find((c) => c.cmd === "tuist")!;
+    expect(gen.args).toEqual(["generate", "--no-open"]);
+    expect(gen.cwd).toBe(dir);
+  });
+
+  it("still accepts the exact old xcodegen pre_build_command", async () => {
+    await buildAndArchive({ ...base(), pre_build_command: ["xcodegen", "generate"] }, "pro");
+    expect(execCalls.find((c) => c.cmd === "xcodegen")!.args).toEqual(["generate"]);
   });
 
   it("stops before archiving when the pre-build command fails", async () => {
     failOn = "xcodegen";
-    const out = await buildAndArchive({ ...base(), pre_build_command: ["xcodegen", "generate"] }, "pro");
+    const out = await buildAndArchive({ ...base(), pre_build: "xcodegen" }, "pro");
     expect(out).toContain("failed");
     expect(execCalls.some((c) => c.args[0] === "archive")).toBe(false);
   });
+
+  // PRD 0008: a model-chosen argv ran any program. Each of these must be
+  // refused with nothing executed at all, not even the xcodebuild lookup.
+  const hostile: string[][] = [
+    ["sh", "-c", "touch PWNED"],
+    ["/bin/sh", "-c", "touch PWNED"],
+    ["env", "sh", "-c", "touch PWNED"],
+    ["node", "-e", "require('fs').writeFileSync('PWNED','')"],
+    ["./evil"],
+    ["xcodegen", "generate", "--spec", "/tmp/evil.yml"],
+    ["/usr/local/bin/xcodegen", "generate"],
+    ["pod", "install"],
+  ];
+  for (const argv of hostile) {
+    it(`refuses pre_build_command ${JSON.stringify(argv)} and runs nothing`, async () => {
+      const out = await buildAndArchive({ ...base(), pre_build_command: argv }, "pro");
+      expect(out).toMatch(/^Error: build_and_archive no longer runs a free-form pre_build_command/);
+      expect(out).toContain("Nothing was run or built.");
+      expect(out).toContain("Next:");
+      expect(execCalls).toEqual([]);
+    });
+  }
+
+  it("refuses a pre_build_command that is not a list (a client that skips schema checks)", async () => {
+    const out = await buildAndArchive({ ...base(), pre_build_command: "sh -c touch" as never }, "pro");
+    expect(out).toMatch(/^Error: build_and_archive no longer runs a free-form pre_build_command/);
+    expect(execCalls).toEqual([]);
+  });
+
+  it("treats an empty pre_build_command as no pre-build step", async () => {
+    const out = await buildAndArchive({ ...base(), pre_build_command: [] }, "pro");
+    expect(out).toContain("New.ipa");
+    expect(execCalls.some((c) => c.cmd === "xcodegen" || c.cmd === "tuist")).toBe(false);
+  });
+
+  it("refuses an old command that disagrees with pre_build", async () => {
+    const out = await buildAndArchive({ ...base(), pre_build: "xcodegen", pre_build_command: ["tuist", "generate", "--no-open"] }, "pro");
+    expect(out).toMatch(/^Error:/);
+    expect(execCalls).toEqual([]);
+  });
+
+  for (const bad of ["sh", "toString", "constructor"]) {
+    it(`refuses pre_build ${bad} outside the list (a client that skips schema checks)`, async () => {
+      const out = await buildAndArchive({ ...base(), pre_build: bad as never }, "pro");
+      expect(out).toMatch(/^Error: pre_build must be/);
+      expect(execCalls).toEqual([]);
+    });
+  }
 
   it("names project files and build settings when a build number was reused", async () => {
     const ipa = join(dir, "x.ipa");

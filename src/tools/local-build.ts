@@ -9,13 +9,13 @@ import { requirePro } from "../gate.js";
 function run(
   cmd: string,
   cmdArgs: string[],
-  opts: { cwd?: string; timeoutMs?: number } = {},
+  opts: { cwd?: string; timeoutMs?: number; env?: NodeJS.ProcessEnv } = {},
 ): Promise<{ ok: boolean; out: string }> {
   return new Promise((resolve) => {
     execFile(
       cmd,
       cmdArgs,
-      { cwd: opts.cwd, timeout: opts.timeoutMs ?? 20 * 60_000, maxBuffer: 64 * 1024 * 1024 },
+      { cwd: opts.cwd, env: opts.env, timeout: opts.timeoutMs ?? 20 * 60_000, maxBuffer: 64 * 1024 * 1024 },
       (err, stdout, stderr) => {
         const out = `${stdout || ""}${stderr || ""}`;
         resolve({ ok: !err, out });
@@ -40,6 +40,43 @@ async function ipaBuildNumber(ipaPath: string): Promise<string | null> {
   }
 }
 
+/**
+ * The only commands build_and_archive runs before archiving, keyed by the
+ * `pre_build` choice. Fixed argv, never built from model input: a model-chosen
+ * command list ran any program as the developer (PRD 0008).
+ */
+export const PRE_BUILD_COMMANDS = {
+  xcodegen: ["xcodegen", "generate"],
+  tuist: ["tuist", "generate", "--no-open"],
+} as const satisfies Record<string, readonly string[]>;
+
+export type PreBuild = keyof typeof PRE_BUILD_COMMANDS;
+
+/** The `pre_build` choices, for the tool schema. */
+export const PRE_BUILD_NAMES = Object.keys(PRE_BUILD_COMMANDS) as [PreBuild, ...PreBuild[]];
+
+/** "\"xcodegen\" (xcodegen generate) or \"tuist\" (tuist generate --no-open)", from the table. */
+const PRE_BUILD_CHOICES = PRE_BUILD_NAMES.map((n) => `"${n}" (${PRE_BUILD_COMMANDS[n].join(" ")})`).join(" or ");
+
+/**
+ * The environment the generator runs with: PATH without relative or empty
+ * entries. The generator runs in the project folder, so a PATH holding "." would
+ * let a file named xcodegen inside the project being built run instead.
+ */
+export function preBuildEnv(env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const path = (env.PATH ?? "").split(":").filter((p) => p.startsWith("/")).join(":");
+  return { ...env, PATH: path };
+}
+
+/** The `pre_build` choice an old-style `pre_build_command` equals exactly, or null. */
+function preBuildFromLegacy(argv: unknown): PreBuild | null {
+  if (!Array.isArray(argv)) return null;
+  for (const [name, fixed] of Object.entries(PRE_BUILD_COMMANDS)) {
+    if (argv.length === fixed.length && argv.every((a, i) => a === fixed[i])) return name as PreBuild;
+  }
+  return null;
+}
+
 function tail(s: string, n = 1200): string {
   return s.length > n ? "..." + s.slice(-n) : s;
 }
@@ -57,11 +94,15 @@ export async function buildAndArchive(
     configuration?: string;
     output_dir?: string;
     /**
-     * Command to run before archiving, as an argument array (no shell), for
-     * example ["xcodegen", "generate"] or ["tuist", "generate", "--no-open"].
-     * Runs in the project's folder. Generated projects must be regenerated
-     * after any project.yml or Project.swift change, or xcodebuild builds a
-     * stale project.
+     * Generator to run before archiving, in the project's folder: "xcodegen"
+     * runs `xcodegen generate`, "tuist" runs `tuist generate --no-open`.
+     * Generated projects must be regenerated after any project.yml or
+     * Project.swift change, or xcodebuild builds a stale project.
+     */
+    pre_build?: PreBuild;
+    /**
+     * Restricted in 1.14.1. Accepted only when it equals one of the fixed
+     * PRE_BUILD_COMMANDS exactly; anything else is refused before anything runs.
      */
     pre_build_command?: string[];
   },
@@ -69,6 +110,29 @@ export async function buildAndArchive(
 ): Promise<string> {
   const gate = requirePro(tier, "Building and archiving", "build_and_archive");
   if (gate) return gate;
+
+  // Decide the pre-build step before running anything at all.
+  let preBuild: PreBuild | undefined = args.pre_build;
+  if (preBuild !== undefined && !(PRE_BUILD_NAMES as string[]).includes(preBuild)) {
+    return (
+      `Error: pre_build must be ${PRE_BUILD_CHOICES}, not ${JSON.stringify(preBuild)}. Nothing was run or built.\n\n` +
+      "Next: the AI calls build_and_archive again with one of those pre_build values, or without pre_build for a project file kept on disk."
+    );
+  }
+  const legacyGiven = args.pre_build_command !== undefined && !(Array.isArray(args.pre_build_command) && args.pre_build_command.length === 0);
+  if (legacyGiven) {
+    const legacy = preBuildFromLegacy(args.pre_build_command);
+    if (!legacy || (preBuild && preBuild !== legacy)) {
+      return (
+        `Error: build_and_archive no longer runs a free-form pre_build_command (${JSON.stringify(args.pre_build_command)}). Nothing was run or built.\n\n` +
+        `It runs only a project generator, chosen with pre_build: ${PRE_BUILD_CHOICES}. ` +
+        "Any other step (pod install, swift package resolve, a script) is for the human to run in a terminal they control.\n\n" +
+        "Next: the AI calls build_and_archive again with pre_build instead of pre_build_command, or the human runs the step first and the AI calls build_and_archive without it."
+      );
+    }
+    preBuild = legacy;
+  }
+  const preArgv: readonly string[] | null = preBuild ? PRE_BUILD_COMMANDS[preBuild] : null;
 
   const xcodebuild = await run("xcrun", ["-f", "xcodebuild"]);
   if (!xcodebuild.ok) {
@@ -87,12 +151,12 @@ export async function buildAndArchive(
     );
   }
 
-  if (args.pre_build_command?.length) {
-    const [cmd, ...rest] = args.pre_build_command;
-    const pre = await run(cmd, rest, { cwd: dirname(args.project_path) });
+  if (preArgv) {
+    const [cmd, ...rest] = preArgv;
+    const pre = await run(cmd, rest, { cwd: dirname(args.project_path), env: preBuildEnv() });
     if (!pre.ok) {
       return (
-        `Error: the pre-build command (${args.pre_build_command.join(" ")}) failed, so nothing was archived:\n${tail(pre.out)}\n\n` +
+        `Error: the pre-build command (${preArgv.join(" ")}) failed, so nothing was archived:\n${tail(pre.out)}\n\n` +
         "Next: the human fixes the project definition or installs the tool, then the AI calls build_and_archive again."
       );
     }
@@ -151,9 +215,9 @@ export async function buildAndArchive(
   return (
     `Built and exported ${ipa}\n` +
     `Path: ${join(exportDir, ipa)}\n` +
-    (args.pre_build_command?.length
-      ? `Ran ${args.pre_build_command.join(" ")} before building.\n`
-      : "Note: build_and_archive builds the project file as it is on disk. A project generated by xcodegen or tuist must be generated first (pass pre_build_command, for example [\"xcodegen\", \"generate\"]), or the build is stale.\n") +
+    (preArgv
+      ? `Ran ${preArgv.join(" ")} before building.\n`
+      : `Note: build_and_archive builds the project file as it is on disk. A generated project must be generated first (pass pre_build: ${PRE_BUILD_CHOICES}), or the build is stale.\n`) +
     "Upload it with upload_binary (confirm:true)."
   );
 }

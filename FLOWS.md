@@ -235,7 +235,7 @@ Success: a VALID build assigned to an internal group with the person in it.
 | 2 | Chat | Agrees | `register_bundle_id` with `confirm: true` | `Registered bundle id <id> ... Next: the human creates the app record in App Store Connect (Apps > + > pick this bundle id; the API cannot).` |
 | 3 | App Store Connect website | Creates the app record | Apps, +, New App | The app, then `list_apps` returns its id |
 | 4 | Chat | Asks for signing | `setup_app_store_signing`, then again with `confirm: true` | A preview naming the distribution certificates, then the profile installed and `ExportOptions.plist` written |
-| 5 | Chat | Asks to build and upload | `build_and_archive` (optional `pre_build_command`), `upload_binary` with `confirm: true` | The `.ipa` from this run; the upload reply names the build number to wait for |
+| 5 | Chat | Asks to build and upload | `build_and_archive` (optional `pre_build`: `xcodegen` or `tuist`), `upload_binary` with `confirm: true` | The `.ipa` from this run; the upload reply names the build number to wait for |
 | 6 | Chat | Waits | `wait_for_build` with `build_number` | `Build <n> is VALID and ready [<id>]. Attach it with attach_build, build_id <id>.` only for that build |
 | 7 | Chat | Sets up TestFlight | `create_beta_group`, `set_beta_test_info`, `invite_beta_tester`, `assign_build_to_group`, each previewed then confirmed | `Created internal beta group "<name>"`, `Added <name> to internal group <id>.`, `Assigned build <n> ... Testers can now install it.` |
 
@@ -247,5 +247,6 @@ Success: a VALID build assigned to an internal group with the person in it.
 - Internal tester with a key that cannot read users: `this API key cannot read the account's users ... An Admin key can.` and the website path.
 - Called without `build_number`: `Newest listed build <n> is VALID [<id>].`, followed by a warning that it may predate an upload still in progress.
 
+Change log: 2026-12-01, tasks/0008. `pre_build_command` ran any program the model named (a prompt injection could run `sh -c ...`); replaced by `pre_build` with two fixed generator commands.
 Change log: 2026-11-16, tasks/0007. A new app's first steps went to the portal or the website, and several replies were wrong on a real app; found and fixed by taking a test app through this flow.
 

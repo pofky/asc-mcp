@@ -179,7 +179,7 @@ These tools write to App Store Connect. Every write that is hard to take back (r
 | `set_iap_review_screenshot` | Attach the App Review screenshot to a subscription or IAP |
 | `register_bundle_id` | Register a new app's bundle id in your developer account, the first step of a brand-new app. Says so plainly when another Apple account already owns the id |
 | `setup_app_store_signing` | Create the App Store provisioning profile if the app has none, install it and write a manual-signing `ExportOptions.plist` (works with a least-privilege API key) |
-| `build_and_archive` | Build, archive, and export a signed `.ipa` via xcodebuild (needs Xcode on your Mac). Runs a generator such as `xcodegen generate` first with `pre_build_command`, and always returns the `.ipa` this run produced |
+| `build_and_archive` | Build, archive, and export a signed `.ipa` via xcodebuild (needs Xcode on your Mac). Regenerates an xcodegen or tuist project first with `pre_build` (no other command runs; building still runs the project's own build scripts, so build only projects you trust), and always returns the `.ipa` this run produced |
 | `upload_binary` | Upload the `.ipa` to App Store Connect via altool, using your API key. `confirm: true` required |
 
 The whole flow chains, from a brand-new app: `register_bundle_id` to `setup_app_store_signing` to `build_and_archive` to `upload_binary` to `wait_for_build` (blocks until VALID) to `create_beta_group`/`invite_beta_tester` for TestFlight to `attach_build` to `update_version_metadata` to `upload_screenshots` to `set_app_metadata`/`set_app_price`/`set_app_availability`/`set_age_rating`/`set_review_contact` to `release_preflight` to `submit_for_review` to `release_version`. The `/asc-ship-release` slash command drives it for you.

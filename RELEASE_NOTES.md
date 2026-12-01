@@ -1,6 +1,9 @@
-# v1.14.1: honest errors and a metadata diff that works on live apps
+# v1.14.1: a security fix, honest errors and a metadata diff that works on live apps
 
 Fixes from a full run of every tool against 13 real apps. Still 45 tools.
+
+Security:
+- `build_and_archive` took a `pre_build_command` list and ran whatever program it named before building. Text your agent reads, like a customer review or a file in the repo it builds, could steer it into running a shell command on your Mac. It now takes `pre_build: "xcodegen"` or `pre_build: "tuist"` and runs only `xcodegen generate` or `tuist generate --no-open`. Any other `pre_build_command` is refused and nothing runs. The exact old xcodegen and tuist commands still work. Anything else, like `pod install`, you run yourself before the build.
 
 Fixed:
 - `metadata_diff` works on a live app with nothing in preparation. It used to compare the live version with itself and say "only one version", even on apps with a long release history. Now it compares the newest version with the one before it and says so.
@@ -8,7 +11,7 @@ Fixed:
 - `upload_binary` checks the .ipa exists before it asks you to confirm the upload.
 - The free tier's setup text said 35 tools need Pro. It's 39 of the 45.
 
-Existing users need nothing from this release.
+Existing users need nothing from this release, unless your agent ran a command other than xcodegen or tuist before builds.
 
 # v1.14.0: capabilities, and no gaps left from the first submission
 
