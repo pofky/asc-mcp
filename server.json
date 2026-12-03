@@ -17,28 +17,28 @@
       },
       "environmentVariables": [
         {
-          "description": "App Store Connect API Key ID (10-char alphanumeric from ASC portal)",
-          "isRequired": true,
+          "description": "Optional. The 10-character Key ID. Read from the AuthKey_<KeyID>.p8 filename when left empty.",
+          "isRequired": false,
           "format": "string",
           "isSecret": false,
           "name": "ASC_KEY_ID"
         },
         {
-          "description": "App Store Connect Issuer ID (UUID from ASC portal)",
-          "isRequired": true,
+          "description": "Optional. The Issuer ID (a UUID on the App Store Connect API keys page). Leave empty to connect from the chat: paste it to your agent and asc_connect saves it.",
+          "isRequired": false,
           "format": "string",
           "isSecret": false,
           "name": "ASC_ISSUER_ID"
         },
         {
-          "description": "Path to .p8 private key file downloaded from App Store Connect",
-          "isRequired": true,
+          "description": "Optional. Path to the .p8 key downloaded from App Store Connect. Found on its own in ~/.appstoreconnect/private_keys, ~/Downloads or ~/Desktop when left empty.",
+          "isRequired": false,
           "format": "string",
           "isSecret": false,
           "name": "ASC_PRIVATE_KEY_PATH"
         },
         {
-          "description": "Pro license key for intelligence tools, reviews, and sales (optional, get at buy.polar.sh)",
+          "description": "Optional. Pro license key. Leave empty for the free tools and the 7-day trial, which starts in the chat with no card.",
           "isRequired": false,
           "format": "string",
           "isSecret": true,
