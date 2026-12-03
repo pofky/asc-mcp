@@ -11,7 +11,7 @@ import { resolve } from "node:path";
 import { homedir } from "node:os";
 import { getToken, clearTokenCache } from "./auth.js";
 import { validateLicense, lastLicenseStatus, LICENSE_API_URL } from "./license.js";
-import { discoverPrivateKey } from "./setup.js";
+import { discoverPrivateKey, keyIdFromPath } from "./setup.js";
 import { currentAscOutage, outageLine } from "./apple-status.js";
 import { ISSUES_URL } from "./errors.js";
 import { PRO_PRICE, UPGRADE_URL } from "./gate.js";
@@ -87,13 +87,21 @@ export async function runDoctor(): Promise<DoctorReport> {
   }
 
   // 2. Key ID.
-  const keyId = process.env.ASC_KEY_ID || discovered?.keyId;
+  // Same order as getConfig in index.ts, so this check and the running server
+  // never disagree. A key picked with a file picker (the Claude Desktop bundle,
+  // the plugin) or kept outside the standard folder has no ASC_KEY_ID beside
+  // it; its Key ID is in the filename. Through 1.14.1 this check ignored that,
+  // so a working bundle install was told "Not ready yet".
+  const keyId =
+    process.env.ASC_KEY_ID ||
+    discovered?.keyId ||
+    (keyPath ? keyIdFromPath(keyPath) : null);
   if (!keyId) {
     checks.push({
       name: "Key ID",
       status: "fail",
       detail: "No Key ID. It is normally read from the .p8 filename (AuthKey_XXXXXXXXXX.p8).",
-      fix: "Either name the file AuthKey_<KeyID>.p8 in the standard folder, or set ASC_KEY_ID.",
+      fix: `Keep the name Apple gave the file (AuthKey_<KeyID>.p8), or set ASC_KEY_ID to the 10-character Key ID shown next to the key at ${INTEGRATIONS_URL}.`,
     });
   } else {
     checks.push({ name: "Key ID", status: "ok", detail: keyId });
@@ -195,8 +203,8 @@ export async function runDoctor(): Promise<DoctorReport> {
         ? "Run `asc_start_trial` for 7 days of everything, no card. It unlocks write/control " +
           "(metadata, screenshots, builds, submit, IAP/subs) in this session, no restart. " +
           "Or subscribe at " + UPGRADE_URL + " and set ASC_LICENSE_KEY."
-        : "Fix the credential problems above first. Once the server restarts with working " +
-          "credentials, `asc_start_trial` will be available for 7 days of everything, no card.",
+        : "Fix the credential problems above first. Once the account is connected, " +
+          "`asc_start_trial` gives 7 days of everything, no card.",
     });
   } else {
     const tier = await validateLicense(licenseKey);

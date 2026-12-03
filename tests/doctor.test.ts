@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { runDoctor, formatDoctor, trialDaysLeft } from "../src/doctor.js";
 import { clearLicenseCache } from "../src/license.js";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 const SAVED = { ...process.env };
 
@@ -29,6 +32,23 @@ describe("runDoctor", () => {
     for (const c of report.checks) {
       if (c.status === "fail") expect(c.fix, `${c.name} needs a fix`).toBeTruthy();
     }
+  });
+
+  /**
+   * The Claude Desktop bundle and the plugin hand over a key chosen in a file
+   * picker: ASC_PRIVATE_KEY_PATH with no ASC_KEY_ID. The server reads the Key ID
+   * from the filename and works; through 1.14.1 this check did not, so a
+   * working install was told "Not ready yet" and that the trial had to wait.
+   */
+  it("reads the Key ID from a key file outside the standard folder", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "asc-doctor-picked-"));
+    const picked = join(dir, "AuthKey_ABC0000000.p8");
+    writeFileSync(picked, "not a real key");
+    process.env.ASC_PRIVATE_KEY_PATH = picked;
+    const report = await runDoctor();
+    const keyId = report.checks.find((c) => c.name === "Key ID");
+    expect(keyId?.status).toBe("ok");
+    expect(report.checks.find((c) => c.name === "API key file (.p8)")?.status).toBe("ok");
   });
 
   it("skips the live connection when credentials are incomplete", async () => {
