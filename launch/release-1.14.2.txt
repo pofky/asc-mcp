@@ -1,0 +1,7 @@
+cd /Volumes/T7/Projects/appstore-connect-mcp
+git checkout master && git merge --ff-only fix/funnel-audit-2026-12-03
+npm login --auth-type=web
+npm run release -- 1.14.2
+script -q /tmp/npm-publish.log npm publish --access public --auth-type=web < /dev/null
+git push origin master && git push origin v1.14.2
+npx wrangler pages deploy site --project-name asc-mcp --branch master
