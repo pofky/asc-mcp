@@ -127,3 +127,44 @@ describe("setup mode", () => {
     expect(r.content[0].text).toContain("Nothing was changed");
   }, 20_000);
 });
+
+describe("asc_start_trial", () => {
+  it("a trial the license server could not start is flagged, and a bad email names the next step", async () => {
+    // Free tier (no key), and a license server that refuses the trial request
+    // the way the real one refuses a malformed address.
+    server = createServer((req, res) => {
+      req.on("data", () => {});
+      req.on("end", () => {
+        res.setHeader("content-type", "application/json");
+        if (req.url === "/trial") {
+          res.statusCode = 400;
+          res.end(JSON.stringify({ error: "bad_request", message: "A valid email is required so we can send you the key." }));
+        } else res.end(JSON.stringify({ valid: false, tier: "free" }));
+      });
+    });
+    await new Promise<void>((resolve) => server!.listen(0, "127.0.0.1", resolve));
+    const { port } = server.address() as { port: number };
+    const home = mkdtempSync(join(tmpdir(), "asc-failflag-trial-"));
+    client = new Client({ name: "t", version: "1" });
+    await client.connect(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: [ENTRY],
+        env: {
+          PATH: process.env.PATH ?? "",
+          HOME: home,
+          USERPROFILE: home,
+          ASC_KEY_ID: "x",
+          ASC_ISSUER_ID: "x",
+          ASC_PRIVATE_KEY_PATH: "/dev/null",
+          ASC_LICENSE_API_URL: `http://127.0.0.1:${port}`,
+        },
+        stderr: "ignore",
+      }),
+    );
+    const r = await call(client, "asc_start_trial", { email: "not-an-email" });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toContain("A valid email is required");
+    expect(r.content[0].text).toMatch(/Next: ask the user for their email address/);
+  }, 20_000);
+});

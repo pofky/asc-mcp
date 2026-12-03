@@ -476,9 +476,21 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       });
 
       if (!result.ok) {
-        return text(
-          result.message + (result.checkout_url ? `\n\nSubscribe: ${result.checkout_url}` : ""),
-        );
+        // A call that could not be answered (bad input, no network, an
+        // unreadable reply) is a failure: flagged like every other one, and it
+        // names who acts next. A refusal the server chose (a spent trial, a
+        // paid address) is an answer with a price, like the gate, and is not.
+        const failed = /^(bad_request|network|bad_response|http_\d+)$/.test(result.error);
+        const next =
+          result.error === "bad_request" && /email/i.test(result.message) && !/\bNext:/.test(result.message)
+            ? "\n\nNext: ask the user for their email address, then call asc_start_trial again. Never invent one."
+            : "";
+        return {
+          ...text(
+            result.message + next + (result.checkout_url ? `\n\nSubscribe: ${result.checkout_url}` : ""),
+          ),
+          ...(failed ? { isError: true } : {}),
+        };
       }
 
       // Unlock the running session. The closures above read `tier` at call time,
