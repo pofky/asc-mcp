@@ -2,7 +2,7 @@
 
 > **Ask your agent to ship your iOS app, from a new bundle id to App Store review.** asc-mcp is an App Store Connect MCP server with 45 tools. Your agent registers the bundle id, creates the signing profile, archives and uploads the build, sets up TestFlight, writes the metadata, age rating and screenshots, creates in-app purchases, then submits and releases. Before you submit, it audits the version and summarizes your reviews. When Apple's API cannot do a step, you hear about it before you reach it. It also comes with 6 slash-command workflows and a bundled Claude Skill. If you have been looking for a fastlane alternative for AI agents, this is it.
 
-**New in 1.12:** a brand-new app's first steps now happen in the chat too: bundle id, App Store signing profile, TestFlight groups and internal testers. We built this by taking a real new iOS app from bundle id to TestFlight through asc-mcp itself, so every Apple trap we hit is either fixed or named in the reply. Creating the app record stays on Apple's website, and `asc_guide` tells you when you get there.
+A brand-new app's first steps happen in the chat too: bundle id, App Store signing profile, TestFlight groups and internal testers. We built this by taking a real new iOS app from bundle id to TestFlight through asc-mcp itself, so every Apple trap we hit is either fixed or named in the reply. Creating the app record stays on Apple's website, and `asc_guide` tells you when you get there.
 
 [asc-mcp.pages.dev](https://asc-mcp.pages.dev) &middot; [npm](https://www.npmjs.com/package/@pofky/asc-mcp) &middot; [Pricing: 7-day free trial, then $9/month, VAT included (sales tax added in the US, Canada and India)](https://asc-mcp.pages.dev/#pricing)
 
@@ -47,7 +47,7 @@ Ask in the chat you are already in. You do not have to open the portal.
 
 We maintain the successor to [JoshuaRileyDev/app-store-connect-mcp-server](https://github.com/JoshuaRileyDev/app-store-connect-mcp-server) (archived Feb 2026). Same API surface, plus more, from a different angle.
 
-Other ASC MCP servers wrap the API and hand your agent 80 to 982 raw endpoints to sort out. This one gives it 45 tools that each finish a job, plus 6 slash-command Prompts and a Claude Skill. The read tools summarize and audit; the Pro control tools actually drive App Store Connect, from editing metadata to submitting and releasing, with the same API key. Two tools use MCP Sampling: your own client's model does the LLM work, so this server adds no cost of its own.
+A server that wraps Apple's API one endpoint per tool hands your agent hundreds of tools to sort out. This one gives it 45 tools that each finish a job, plus 6 slash-command Prompts and a Claude Skill. The read tools summarize and audit; the Pro control tools actually drive App Store Connect, from editing metadata to submitting and releasing, with the same API key. Two tools use MCP Sampling: your own client's model does the LLM work, so this server adds no cost of its own.
 
 **Why full control is possible without fastlane:** per [fastlane's docs](https://docs.fastlane.tools/app-store-connect-api/), `deliver` and `pilot` can authenticate with an App Store Connect API key, the same kind of key this server uses with your `.p8`. The release steps you would script with them are tools here, no Ruby toolchain required. The only step that needs your Mac is building and signing the binary, which `build_and_archive` and `upload_binary` drive via Xcode.
 
@@ -221,7 +221,7 @@ Type these in Claude Desktop or Claude Code and the agent runs a pre-built multi
 | `/asc-ship-release` | Given an `app_id`, drives the full release: locate or create the editable version, push metadata, attach the newest build, upload screenshots, run preflight, then submit. Stops to confirm before every outward-facing step. |
 | `/asc-first-app` | Given an `app_id`, drives a brand-new app's first 1.0 from existing app record to submitted, handling every first-time-only constraint and stopping at each manual website step (privacy label, trader status, first-IAP bundling). |
 
-These are MCP Prompts per the [spec](https://modelcontextprotocol.io/docs/concepts/prompts/). Zero other App Store Connect MCP ships with them.
+These are MCP Prompts per the [spec](https://modelcontextprotocol.io/docs/concepts/prompts/).
 
 ## Claude Skill (one-line install)
 
@@ -301,23 +301,28 @@ Instructions: Write user-facing "What's New" text.
 Lead with the most impactful change. Keep under 4000 chars.
 ```
 
-## Why This One Over the Free Alternatives?
+## Why pay when free servers exist?
 
-| | Raw API wrappers (free) | This server |
-|---|---|---|
-| **Tool count** | 80 to 982 | 45 opinionated tools (read + control) |
-| **MCP Prompts (slash commands)** | No | Yes, 6 pre-built workflows |
-| **MCP Sampling (zero server-side LLM cost)** | No | Yes, review triage + response drafts |
-| **Claude Skill bundled** | No | Yes, one-line install |
-| **Pre-submission audit** | No | Yes, catches rejections before you submit |
-| **Cross-app briefings** | No | Yes, one call, all apps |
-| **Git-aware release notes** | No | Yes, reads your project's commit history |
-| **Smart review summaries** | No | Yes, theme clustering, action items |
-| **Setup** | Build from source (Swift or Node) | One command, `init --write` writes your config |
-| **Free tier** | Some | Yes, 6 tools, no signup. Two of them need nothing but Node |
-| **Try the paid half** | n/a | 7 days, no card, started from inside your agent |
+Free App Store Connect servers exist. Some are good.
 
-Raw wrappers give you endpoints. This gives you answers.
+Need raw access to every endpoint? Use one.
+
+asc-mcp does the part they leave to you. It knows what Apple will refuse before you are half done.
+
+**It knows where the API stops.**
+Apple's API cannot create an app record. It cannot write the privacy label. `asc_guide` names each such step before your agent reaches it. We found them by shipping our own apps this way. The full list is in [LIMITATIONS.md](LIMITATIONS.md).
+
+**It checks before you submit.**
+`release_preflight` reads the version and loads your links. Every finding names the rule and the fix. It says what it could not check.
+
+**Each tool finishes a job.**
+One call prices a subscription in every territory. One call sets the whole age rating. Your agent does not guess the order of ten raw endpoints.
+
+**Writes ask first.**
+Submit and release preview what they would do. So do uploads and price changes. Nothing runs without `confirm: true`.
+
+**Try all of it free.**
+Six tools are free for good. The Pro read tools work 5 times with no license. The trial runs 7 days with no card.
 
 ## Security
 

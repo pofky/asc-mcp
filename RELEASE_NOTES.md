@@ -1,7 +1,11 @@
-# v1.14.2: setup errors reach your agent as errors
+# v1.14.2: the setup check stops failing working installs
 
 Fixed:
+- `asc_setup_check` told a working install "Not ready yet" when the key came from a file picker (the Claude Desktop bundle, the plugin) or sat outside `~/.appstoreconnect/private_keys`. The server read the Key ID from the filename and worked; the check did not, and said the trial had to wait. They now agree. If you saw `[FAIL] Key ID` while `list_apps` worked, this was it.
 - `asc_connect` refusing a wrong Issuer ID or a missing key now comes back as an error, so your agent stops and asks instead of reading it as success.
+- `asc_start_trial` with a bad email, or when the license server cannot be reached, comes back as an error with the next step.
+- The setup check no longer says a restart is needed before the trial. Connecting in the chat is enough.
+- The MCP registry entry no longer marks the Key ID, Issuer ID and key path as required. A client that installs from the registry can start the server empty and finish setup in the chat.
 
 Existing users need nothing from this release.
 
