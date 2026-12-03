@@ -1,8 +1,20 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-12-01. Branch `master`.
+Updated 2026-12-03. Branch `fix/funnel-audit-2026-12-03` (pushed, not merged).
 
 ## Where things stand
+
+**3 Dec: funnel audit. Branch `fix/funnel-audit-2026-12-03`, 4 fixes for 1.14.2, nothing published or deployed.**
+
+- **`master` is behind the release.** Local and origin `master` are at `1ba3302`. Tag `v1.14.1` (what npm ships) is `8779352`, and it plus `5ac4a16` lived only on the local branch `autopilot/2026-12-01-0255-build-archive-pre-build-allowlist`. A release cut from `master` would drop the PRD 0008 security fix (`4b588d4`) that is live on npm. The fix branch is a fast-forward of `master` through those three commits; merging it puts `master` right.
+- **Funnel since 12 Nov (read 3 Dec):** 2 trials (row 96 on 19 Nov, lapsed unconverted; row 102 on 2 Dec from `update_version_metadata`, ends 9 Dec 15:38 UTC), 0 new paid. Polar new org: 1 active sub (row 84, renewed 18 Nov, next 18 Dec), 4 orders ever, 20 checkout sessions since 12 Nov, none with an email typed. Row 17 cancelled, ends 29 Dec. Site: 44 human page views in November. GitHub: 9 unique visitors in 14 days. `.mcpb` downloads: about 1 per release.
+- **npm "130 a week" is not 130 people.** Release days spike to 250 to 500 downloads across all versions (12, 17, 18 Nov, 1 Dec), and there were 8 releases in 3 weeks. The steady number is 1.14.0 in its second week: 108.
+- **Brevo log read through the API, closing "Next in order" item 2:** every key, ending and ended mail since September was delivered, none bounced, and they are opened (the 25 Nov ending mail was opened on 25 and 27 Nov, no click). Mail delivery is not why trials lapse. Key: Keychain `autopilot` / `PKBUILDER_BREVO_API_KEY`, `GET /v3/smtp/statistics/events`; open and click events come back without the address, match them by date.
+- **Bug found on published 1.14.1, real Apple, fixed (`b1d1747`):** `asc_setup_check` said `[FAIL] Key ID` and "Not ready yet" on a working install whenever the key arrived as `ASC_PRIVATE_KEY_PATH` without `ASC_KEY_ID` (Claude Desktop bundle, plugin, a key outside the standard folder). `/asc-start` runs that check first. `src/doctor.ts` now derives the Key ID the way `getConfig` does.
+- **Also fixed:** `asc_start_trial` with a bad email or no network returns isError with a Next line (`ecd442b`); `server.json` marks no env var required, so registry clients do not ask for three values before `asc_connect` can run (`82ac1eb`); README no longer makes claims about other servers that `launch/competitors.md` forbids, and the "New in 1.12" banner is gone (`064f5f5`). Notes are at the top of RELEASE_NOTES.md.
+- **Driven on published 1.14.1 this sitting:** clean HOME 3 tools; `asc_connect` with the real key to 45; free reads; preview 5 to 0 with refunds on empty replies; gate text on writes; Pro with the operator key; `/go` 302 to Polar for a browser and 204 for curl; registry 1.14.1 latest. Not driven: a trial start (writes a real row and mail), a payment, Claude Desktop itself.
+- **Audit noise:** `/go?tool=audit_dec03` on 3 Dec is this audit (one `checkout_click`, one Polar checkout session).
+- **Not fixed, operator's call:** the free tier shows three read tools while free rivals write for free (Heimdall 1,225 npm downloads last week against our 388 on the two newest versions; the `asc` CLI has 8.6k stars); payment and mail run on three unrelated domains (`pages.dev`, `remewdy.workers.dev`, `license@brewist.app`).
 
 **1 Dec: 1.14.1 is live on every surface. One fix on master for 1.14.2 (unreleased).**
 

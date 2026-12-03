@@ -2,6 +2,14 @@
 
 ## Currently Active
 
+**Funnel audit (2026-12-03): 4 fixes on `fix/funnel-audit-2026-12-03` for 1.14.2, not released.**
+
+Since 12 Nov: 2 trials, 0 paid, 20 Polar checkout sessions with no email typed, 44 human site views in November.
+Walked install, setup, free tier, paywall, Pro and checkout redirect on published 1.14.1 against real Apple.
+Found and fixed: `asc_setup_check` failing working installs whose key comes by path (bundle, plugin); trial failures
+not flagged; registry manifest requiring three env vars; unverified competitor claims in the README. Found, not
+fixable here: `master` is behind tag `v1.14.1` by three commits. Brevo log read: trial mails are delivered and opened.
+
 **1.11.1 and 1.11.2 (2026-11-13): every failure names the next step and who acts; discovery pages and search terms live.** PRDs 0005, 0006.
 
 **No new subscribers: setup was the wall; 1.11.0 finishes setup in the chat (2026-11-12).**
