@@ -34,6 +34,14 @@ describe("asc_guide", () => {
     expect(LIMITATIONS.length).toBeGreaterThanOrEqual(8);
   });
 
+  it("iap tells the reviewer path, review notes and Paid Apps Agreement (Douse 2.1(b) rejection)", async () => {
+    const out = await ascGuide({ topic: "iap" });
+    expect(out).toContain("FRESH install");
+    expect(out).toContain("2.1(b)");
+    expect(out).toContain("review notes");
+    expect(out).toContain("Paid Apps Agreement");
+  });
+
   it("unknown topic falls back to overview", async () => {
     const out = await ascGuide({ topic: "nope" as never });
     expect(out).toContain("Topics:");
