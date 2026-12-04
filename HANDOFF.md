@@ -9,7 +9,7 @@ Updated 2026-12-04. Branch `master`.
 - **Operator decisions, 4 Dec:** no bigger free tier, no domain until there is traction, releases and follow-ups are done by the agent. Memory `asc-mcp-operator-decisions-dec`.
 - **Trial note sent 4 Dec ~10:06 UTC** to row 102 through Brevo (sender and reply-to license@brewist.app, tag `asc-mcp-trial-note`, opt-out checked). Read the reply in the operator's Gmail and row 102's conversion after 9 Dec 15:38 UTC.
 - **Trap:** `scripts/release.mjs` does not bump the site version strings (site/index.html hero, footer, JSON-LD softwareVersion and dateModified, site/llms.txt). Done by hand in `6d1c5ca`. Also, an untracked async-audit file in Documentation/ makes the release script abort as dirty.
-- **Glama not synced:** the operator's Chrome is signed out of Glama and sign-in has a CAPTCHA. Sync Server at glama.ai/mcp/servers/pofky/asc-mcp/admin when signed in.
+- **Glama synced 4 Dec** (operator signed in): last known commit `605dc1c`, release 1.14.2 Latest via Auto-Release.
 
 ## Earlier: 3 Dec funnel audit
 
