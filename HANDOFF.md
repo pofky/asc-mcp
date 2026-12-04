@@ -1,8 +1,17 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-12-03. Branch `fix/funnel-audit-2026-12-03` (pushed, not merged).
+Updated 2026-12-04. Branch `master`.
 
 ## Where things stand
+
+**4 Dec: 1.14.2 live on npm, GitHub (with .mcpb), MCP registry (workflow 47315995657 success) and site `c42868a0`. `master` repaired and pushed.**
+
+- **Operator decisions, 4 Dec:** no bigger free tier, no domain until there is traction, releases and follow-ups are done by the agent. Memory `asc-mcp-operator-decisions-dec`.
+- **Trial note sent 4 Dec ~10:06 UTC** to row 102 through Brevo (sender and reply-to license@brewist.app, tag `asc-mcp-trial-note`, opt-out checked). Read the reply in the operator's Gmail and row 102's conversion after 9 Dec 15:38 UTC.
+- **Trap:** `scripts/release.mjs` does not bump the site version strings (site/index.html hero, footer, JSON-LD softwareVersion and dateModified, site/llms.txt). Done by hand in `6d1c5ca`. Also, an untracked async-audit file in Documentation/ makes the release script abort as dirty.
+- **Glama not synced:** the operator's Chrome is signed out of Glama and sign-in has a CAPTCHA. Sync Server at glama.ai/mcp/servers/pofky/asc-mcp/admin when signed in.
+
+## Earlier: 3 Dec funnel audit
 
 **3 Dec: funnel audit. Branch `fix/funnel-audit-2026-12-03`, 4 fixes for 1.14.2, nothing published or deployed.**
 

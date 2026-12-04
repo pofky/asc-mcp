@@ -2,6 +2,8 @@
 
 ## Currently Active
 
+**1.14.2 released (2026-12-04): audit fixes live on every surface, master repaired, trial note sent to row 102.** Operator: no bigger free tier, no domain until traction.
+
 **Funnel audit (2026-12-03): 4 fixes on `fix/funnel-audit-2026-12-03` for 1.14.2, not released.**
 
 Since 12 Nov: 2 trials, 0 paid, 20 Polar checkout sessions with no email typed, 44 human site views in November.
