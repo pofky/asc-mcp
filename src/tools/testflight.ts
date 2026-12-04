@@ -90,9 +90,22 @@ export async function assignBuildToGroup(
     buildVersion = newest.attributes.version;
   }
 
-  await client.post(`/v1/betaGroups/${args.group_id}/relationships/builds`, {
-    data: [{ type: "builds", id: buildId }],
-  });
+  try {
+    await client.post(`/v1/betaGroups/${args.group_id}/relationships/builds`, {
+      data: [{ type: "builds", id: buildId }],
+    });
+  } catch (err) {
+    // An internal group with access to all builds gets every VALID build on its own; Apple refuses the manual add
+    // with 422 "Cannot add internal group to a build." Nothing is wrong and nothing needs fixing.
+    if (err instanceof ASCAPIError && err.status === 422 && /internal group/i.test(err.body)) {
+      return (
+        `Nothing to do: group ${args.group_id} is an internal group that already receives every processed build, ` +
+        `so build ${buildVersion} [${buildId}] is in TestFlight for its testers now (Apple refuses a manual add to such a group). ` +
+        "Testers open the TestFlight app to install it."
+      );
+    }
+    throw err;
+  }
   return `Assigned build ${buildVersion} [${buildId}] to beta group ${args.group_id}. Testers can now install it.`;
 }
 

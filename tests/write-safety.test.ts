@@ -65,6 +65,20 @@ describe("TestFlight tools ask before reaching real people", () => {
     expect(named).not.toContain("newest VALID build");
   });
 
+  it("assign_build_to_group explains Apple's 422 for an all-builds internal group instead of asking for a fix", async () => {
+    const { ASCAPIError } = await import("../src/client.js");
+    const client = {
+      get: async () => ({ data: [] }),
+      post: async () => {
+        throw new ASCAPIError(422, "/v1/betaGroups/g/relationships/builds",
+          JSON.stringify({ errors: [{ status: "422", detail: "Cannot add internal group to a build." }] }), true);
+      },
+    } as never;
+    const out = await assignBuildToGroup(client, { app_id: "1", group_id: "g", build_id: "b7", confirm: true }, "pro");
+    expect(out).toContain("already receives every processed build");
+    expect(out).not.toContain("fix the value");
+  });
+
   it("invite_beta_tester shows the address before sending", async () => {
     const out = await inviteBetaTester(readOnly(), { group_id: "g", email: "someone@example.com" }, "pro");
     expect(out).toContain("someone@example.com");
