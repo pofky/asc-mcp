@@ -6,6 +6,7 @@ import { INTERNAL_TESTER_MANUAL } from "./testflight-setup.js";
 interface GroupAttrs {
   name: string;
   isInternalGroup: boolean;
+  hasAccessToAllBuilds?: boolean;
 }
 interface BuildAttrs {
   version: string;
@@ -38,6 +39,20 @@ export async function listBetaGroups(
   );
 }
 
+/**
+ * What to say when the group already gets every build. It claims nothing about one build: Apple adds a build only
+ * once it is VALID, and a build missing export compliance still does not reach testers.
+ */
+function allBuildsGroupNote(groupId: string): string {
+  return (
+    `Nothing to assign: group ${groupId} is an internal group with access to all builds. Apple adds every build to it ` +
+    "on its own once processing finishes, so a manual add is refused and not needed.\n\n" +
+    "Next: the AI calls list_builds to check the build is VALID (wait_for_build if it is still processing). " +
+    "Its testers then install it from the TestFlight app. If they still do not see it, the build is waiting on " +
+    "export compliance: the AI calls set_app_metadata with uses_non_exempt_encryption."
+  );
+}
+
 /** Assign a build to a TestFlight beta group so testers can install it. */
 export async function assignBuildToGroup(
   client: ASCClient,
@@ -49,11 +64,21 @@ export async function assignBuildToGroup(
 
   // Asking a human to approve a send to a group that does not exist wastes the one
   // question this tool gets to ask.
+  let group: { attributes?: GroupAttrs } | undefined;
   try {
-    await client.get(`/v1/betaGroups/${args.group_id}`, { "fields[betaGroups]": "name" });
+    const g = await client.get<GroupAttrs>(`/v1/betaGroups/${args.group_id}`, {
+      "fields[betaGroups]": "name,isInternalGroup,hasAccessToAllBuilds",
+    });
+    group = Array.isArray(g.data) ? undefined : g.data;
   } catch (err) {
     if (err instanceof ASCAPIError && err.status === 404) return `Error: no beta group with id ${args.group_id}.\n\nNext: the AI calls list_beta_groups with the app id, then retries with a group id from it.`;
     throw err;
+  }
+
+  // An internal group with access to all builds gets every build on its own and Apple refuses a manual add.
+  // Answer before the confirm prompt: that prompt would warn about a notification this call can never send.
+  if (group?.attributes?.isInternalGroup && group.attributes.hasAccessToAllBuilds) {
+    return allBuildsGroupNote(args.group_id);
   }
 
   // Real people get a push notification the moment this lands, and it cannot be
@@ -95,14 +120,10 @@ export async function assignBuildToGroup(
       data: [{ type: "builds", id: buildId }],
     });
   } catch (err) {
-    // An internal group with access to all builds gets every VALID build on its own; Apple refuses the manual add
-    // with 422 "Cannot add internal group to a build." Nothing is wrong and nothing needs fixing.
+    // Fallback when the group read above did not carry hasAccessToAllBuilds: Apple answers the manual add with
+    // 422 "Cannot add internal group to a build." Nothing is wrong and nothing needs fixing.
     if (err instanceof ASCAPIError && err.status === 422 && /internal group/i.test(err.body)) {
-      return (
-        `Nothing to do: group ${args.group_id} is an internal group that already receives every processed build, ` +
-        `so build ${buildVersion} [${buildId}] is in TestFlight for its testers now (Apple refuses a manual add to such a group). ` +
-        "Testers open the TestFlight app to install it."
-      );
+      return allBuildsGroupNote(args.group_id);
     }
     throw err;
   }

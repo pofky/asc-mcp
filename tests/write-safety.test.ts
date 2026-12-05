@@ -75,8 +75,25 @@ describe("TestFlight tools ask before reaching real people", () => {
       },
     } as never;
     const out = await assignBuildToGroup(client, { app_id: "1", group_id: "g", build_id: "b7", confirm: true }, "pro");
-    expect(out).toContain("already receives every processed build");
+    expect(out).toContain("Nothing to assign");
+    expect(out).toContain("list_builds");
     expect(out).not.toContain("fix the value");
+  });
+
+  // The confirm prompt warns about a notification that cannot be recalled. For a group that gets every build on
+  // its own, that warning is false and the confirm leads to a refusal, so the group read answers first.
+  it("assign_build_to_group answers an all-builds internal group before asking for confirm, and writes nothing", async () => {
+    const group = { data: { id: "g", attributes: { name: "Team", isInternalGroup: true, hasAccessToAllBuilds: true } } };
+    const out = await assignBuildToGroup(readOnly(async () => group), { app_id: "1", group_id: "g", build_id: "b7" }, "pro");
+    expect(out).toContain("Nothing to assign");
+    expect(out).not.toContain("cannot be recalled");
+    expect(out).not.toContain("is in TestFlight");
+  });
+
+  it("assign_build_to_group still asks before sending to an internal group that picks its builds", async () => {
+    const group = { data: { id: "g", attributes: { name: "Team", isInternalGroup: true, hasAccessToAllBuilds: false } } };
+    const out = await assignBuildToGroup(readOnly(async () => group), { app_id: "1", group_id: "g", build_id: "b7" }, "pro");
+    expect(out).toContain("cannot be recalled");
   });
 
   it("invite_beta_tester shows the address before sending", async () => {
