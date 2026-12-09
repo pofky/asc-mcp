@@ -120,10 +120,12 @@ Steps:
 1. `create_iap` - needs confirm:true. product_id, reference name, display name (max 30), description (max 45), type, price_usd. It's idempotent: USA base price, auto-equalized across all territories, availability set. IAP state recomputes immediately on availability (unlike subscriptions, which need a nudge), so once price + availability + a review screenshot are set the product is READY_TO_SUBMIT.
 2. `set_iap_review_screenshot` - IAPs need an App Review screenshot to leave MISSING_METADATA. Upload one showing the paywall.
 3. For the FIRST IAP ever on the app: it must be submitted WITH the app version in the ASC website (see topic:first-app). After the first release is live, later IAPs submit via `submit_for_review`.
+4. Before submitting: App Review must reach every product from a FRESH install, on iPhone and on iPad (reviewers often use an iPad). A purchase that only appears after N days of use, a streak, a milestone or a storefront check is invisible to them and the version is rejected under 2.1(b) ("we cannot locate the In-App Purchases"). Give it a path that works on first launch, then write that path in the review notes with `set_review_contact` (notes): the exact taps from launch to the purchase screen.
 
 Manual interruptions you must do yourself:
 - First non-consumable / first IAP on a brand-new app: submit it together with the version in the ASC website. API can't bundle the first one.
 - IAP localization description is capped at 45 chars.
+- Paid IAPs only work in App Review's sandbox once the Account Holder has accepted the Paid Apps Agreement (ASC website > Business). No API reads that agreement; check it before the first IAP submission.
 
 ---
 
