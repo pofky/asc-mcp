@@ -208,7 +208,7 @@ Success: they reach F8 with a correct picture of what still needs a person.
 
 | # | Screen | User does | Exact label | System shows |
 |---|--------|-----------|-------------|--------------|
-| 1 | Search or LLM | Asks | | `/writing/can-ai-submit-app-to-app-store/` or `/writing/fastlane-alternative-for-ai-agents/`, answer in the first paragraph |
+| 1 | Search or LLM | Asks | | `/writing/can-ai-submit-app-to-app-store/`, `/writing/fastlane-alternative-for-ai-agents/` or `/writing/upload-app-store-screenshots-from-ai-agent/`, answer in the first paragraph |
 | 2 | Page | Reads | `What a person still does` | App record, App Privacy questions, EU trader status, first in-app purchases, Apple's decision |
 | 3 | Page | Copies | `claude mcp add asc-mcp -- npx -y @pofky/asc-mcp` | Then F8 |
 
@@ -219,6 +219,7 @@ Success: they reach F8 with a correct picture of what still needs a person.
 - Directories we cannot edit: Claude plugin directory refuses local servers from unverified organizations (owner); PulseMCP shows the deprecated April entry and has paused changes (email drafted in `launch/pulsemcp-listing-update.txt`).
 
 Change log: 2026-11-12, tasks/0006. asc-mcp did not appear for "MCP server for App Store Connect"; two answer-first pages, search terms in npm, GitHub, registry, README and llms.txt.
+Change log: 2026-12-09. Google had indexed only the homepage (sitemap never fetched after 22 Nov); a third entry page for screenshots and metadata, a sitemap.txt, and a Guides section in the README.
 
 ## F10. A brand-new app, bundle id to TestFlight
 

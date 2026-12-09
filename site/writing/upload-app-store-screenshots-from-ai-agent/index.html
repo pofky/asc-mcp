@@ -158,7 +158,7 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
 <h2>How the upload works</h2>
 <p>Apple's API takes a screenshot in three steps. Reserve it. Send the bytes to the upload URLs Apple returns. Commit it with an MD5 checksum.</p>
 <p>The tool does all three per file. In order. Then it polls the delivery state so you know Apple processed it.</p>
-<p>If one file fails half way the reply names what already went up. The agent retries only the rest. No duplicates.</p>
+<p>If one file fails half way the reply names what already went up. The agent retries only the rest. Earlier uploads are not repeated. The failed file can linger as a broken entry. The reply says where to delete it.</p>
 
 <h2>Replacing what is live</h2>
 <p>Uploads add to the set. To swap the set pass <code>replace: true</code> and <code>confirm: true</code>. That deletes the current screenshots for that display type first. The agent is told to ask you before it does.</p>
