@@ -1,8 +1,21 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-12-04. Branch `master`.
+Updated 2026-12-09. Branch `master`.
 
 ## Where things stand
+
+**9 Dec: health check green, one new trial, Google search was the hole, new answer page live.**
+
+- **Health (verified 9 Dec):** 782/782 tests; npm `latest` 1.14.2 (276 downloads of 1.14.2 last week, Heimdall 991); site, llms.txt, sitemaps 200.
+- **Funnel (D1, 9 Dec):** row 102 trial (2 Dec, `update_version_metadata`) ended 9 Dec 15:38 UTC unconverted; its ending mail went 8 Dec. Row 103 is a new trial from 8 Dec (`update_version_metadata`), ends 15 Dec 06:08 UTC: read its conversion on 16 Dec. Personal note sent to row 103 through Brevo 9 Dec about 17:45 UTC (201, tag `asc-mcp-trial-note`, opt-out checked, text in gitignored `Marketing/customers/trial-note-row103.txt`). Replies go to the operator's inbox, not read here. Human `checkout_click` from `site_pricing` runs about 1 a day since 22 Nov with zero orders: visitors reach Polar and leave.
+- **Google indexes only the homepage.** Search Console, 28 days: 36 impressions, 0 clicks, only brand queries, position 8.9. Every `/writing/` page is "URL is unknown to Google". Cause: the sitemap showed "Couldn't fetch" since 22 Nov though it serves 200 `application/xml` to a Googlebot user agent. Resubmitted `sitemap.xml` and added `sitemap.txt` on 9 Dec; both show "Couldn't fetch" right after submit, which is the pending display. **Recheck around 12 Dec.** If still failing, suspect the `/*` headers in `site/_headers`, not the file. Request indexing hit the daily quota again (shared with the operator's other sites): retry `/writing/can-ai-submit-app-to-app-store/` and the new page first thing on a fresh day.
+- **Bing is fine:** sitemap Success, 6 URLs (22 Nov). IndexNow accepted all 7 URLs on 9 Dec.
+- **New answer page live (site `39d43f27`):** `/writing/upload-app-store-screenshots-from-ai-agent/` (pixel sizes from `src/tools/screenshots.ts`, limits from `src/tools/update-version-metadata.ts`, states from `src/editable.ts`, FAQ JSON-LD). Linked from the homepage footer, three writing-page footers, llms.txt, both sitemaps and a new README "Guides" section (README reaches npm only at the next publish). Writing pages now say v1.14.2. Verified at 375px: no overflow, local links 200, JSON-LD parses, console clean. The worker beacon counts it as `other` until `PAGE_KEYS` in `license-worker/src/logic.ts` gets an entry (worker deploy, not done).
+- **Search landscape (9 Dec):** for "submit iOS app from Claude Code" the cited tool is Blitz (open-source macOS app with an MCP server) via dev.to posts. For "App Store Connect MCP server Claude Code" mcpservers.org pages for our deprecated `appstore-connect-mcp` name rank, beside five other small servers. Third-party listing copy still says 41 or 13 tools.
+- **Operator decisions, 4 Dec, still hold:** no bigger free tier, no domain until traction, releases and follow-ups by the agent.
+- **Trap:** `scripts/release.mjs` does not bump site version strings (hero, footer, JSON-LD, llms.txt, writing-page nav and footer).
+
+## Earlier: 4 Dec release
 
 **4 Dec: 1.14.2 live on npm, GitHub (with .mcpb), MCP registry (workflow 47315995657 success) and site `c42868a0`. `master` repaired and pushed.**
 

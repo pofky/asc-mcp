@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upload App Store screenshots and metadata from an AI agent | asc-mcp</title>
+<meta name="description" content="Yes. An AI agent can upload App Store screenshots and edit metadata over the App Store Connect API. It checks pixel sizes and character limits before it writes.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/">
+<meta property="og:title" content="Upload App Store screenshots and metadata from an AI agent">
+<meta property="og:description" content="Yes. An AI agent can upload App Store screenshots and edit metadata over the App Store Connect API. It checks pixel sizes and character limits before it writes.">
+<meta property="og:image" content="https://asc-mcp.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Upload App Store screenshots and metadata from an AI agent">
+<meta name="twitter:description" content="Yes. An AI agent can upload App Store screenshots and edit metadata over the App Store Connect API. It checks pixel sizes and character limits before it writes.">
+<meta name="twitter:image" content="https://asc-mcp.pages.dev/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1116'/%3E%3Cpath d='M8 21l4.6-11h1.9L19 21h-2.2l-1-2.6h-4.6L10.2 21H8zm4-4.4h3.2l-1.6-4.3-1.6 4.3z' fill='%23F0A828'/%3E%3Ccircle cx='24' cy='11' r='2.5' fill='%233DC48F'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#0e1116; --panel:#161b22; --panel-2:#1b2129; --line:#232a33;
+  /* --dim is lightened from the homepage value #6d7986, which measures 4.26:1
+     on --ink and fails WCAG AA for the small text it is used on. */
+  --text:#e7ecf2; --muted:#95a1b0; --dim:#7d8b9a;
+  --amber:#f0a828; --green:#3dc48f; --flag:#e0705a;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --measure:66ch;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--ink);color:var(--text);font-family:var(--sans);
+  font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(240,168,40,.28)}
+a{color:var(--text);text-decoration:none;border-bottom:1px solid var(--line)}
+a:hover{border-bottom-color:var(--amber)}
+a:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-weight:700;letter-spacing:-.022em;line-height:1.14;margin:0}
+h1{font-size:clamp(1.95rem,6.4vw,3rem)}
+h2{font-size:clamp(1.3rem,4vw,1.75rem);letter-spacing:-.018em;margin:0 0 6px}
+h3{font-size:1.02rem;letter-spacing:-.008em;margin:0 0 6px}
+p{margin:0 0 1.05rem}
+.wrap{width:100%;max-width:960px;margin:0 auto;padding:0 20px}
+.narrow{max-width:var(--measure)}
+.eyebrow{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--dim);margin:0 0 14px;display:block;
+}
+.top{padding:4px 0;font-family:var(--mono);font-size:.78rem;color:var(--muted);
+  display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.top a{border:0;color:var(--muted);display:inline-flex;align-items:center;min-height:44px}
+.top a:hover{color:var(--text)}
+.mark{color:var(--text);font-weight:600;letter-spacing:.02em}
+.mark b{color:var(--amber);font-weight:600}
+.ver{margin-left:auto;color:var(--dim)}
+
+header.hero{padding:22px 0 8px}
+.meta{font-family:var(--mono);font-size:.76rem;color:var(--dim);margin:16px 0 0}
+.standfirst{font-size:1.12rem;color:var(--muted);margin:20px 0 0}
+
+article{padding:44px 0 0}
+.case{border-top:1px solid var(--line);padding:38px 0 4px}
+.case .n{
+  font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--amber);display:block;margin:0 0 10px;
+}
+.cost{
+  border-left:2px solid var(--flag);padding:2px 0 2px 14px;margin:0 0 1.05rem;
+  color:var(--muted);font-size:.95rem;
+}
+.cost b{color:var(--text);font-weight:600}
+pre{
+  font-family:var(--mono);font-size:.79rem;background:var(--panel);border:1px solid var(--line);
+  border-radius:8px;padding:13px 14px;overflow-x:auto;margin:0 0 1.05rem;color:#c9d3de;line-height:1.55;
+}
+code{font-family:var(--mono);font-size:.88em;color:var(--text)}
+p code,li code{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
+ul{margin:0 0 1.05rem;padding-left:1.1rem}
+li{margin:0 0 .5rem}
+.rule{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px 16px;margin:0 0 1.05rem;
+}
+.rule .lbl{
+  font-family:var(--mono);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--green);display:block;margin:0 0 6px;
+}
+.rule p{margin:0}
+section.q{border-top:1px solid var(--line);padding:52px 0 0}
+.qa{margin:0 0 26px}
+.qa p{margin:0}
+.cta{
+  border:1px solid var(--line);background:var(--panel-2);border-radius:12px;
+  padding:22px 22px 8px;margin:46px 0 0;
+}
+footer{border-top:1px solid var(--line);padding:34px 0 54px;color:var(--dim);font-size:.86rem;margin-top:54px}
+footer a{color:var(--muted)}
+.foot-links{display:flex;flex-wrap:wrap;gap:0 18px;font-family:var(--mono);font-size:.78rem;margin-bottom:10px}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:560px){
+  .top{gap:0 14px}
+  .ver{display:none}
+  body{font-size:16.5px}
+}
+code,h1,h2,h3{overflow-wrap:anywhere}
+pre{overflow-x:auto;max-width:100%}
+pre code{overflow-wrap:normal}
+.foot-links a{min-width:44px}
+
+/* 44px targets for links that stand alone. Links inside a sentence stay inline. */
+nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "App Store Connect MCP", "item": "https://asc-mcp.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Upload App Store screenshots and metadata from an AI agent", "item": "https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/"}]}, {"@type": "Article", "headline": "Upload App Store screenshots and metadata from an AI agent", "description": "Yes. An AI agent can upload App Store screenshots and edit metadata over the App Store Connect API. It checks pixel sizes and character limits before it writes.", "url": "https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/", "datePublished": "2026-12-09", "dateModified": "2026-12-09", "inLanguage": "en", "author": {"@type": "Person", "name": "Povilas Konopackas"}, "publisher": {"@type": "Organization", "name": "asc-mcp", "url": "https://asc-mcp.pages.dev/"}, "mainEntityOfPage": {"@type": "WebPage", "@id": "https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/"}, "keywords": "upload App Store screenshots, App Store screenshot sizes, App Store Connect API screenshots, edit App Store metadata with AI, Claude Code App Store Connect, asc-mcp"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can an AI agent upload App Store screenshots?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Over the App Store Connect API an agent reserves each screenshot, uploads the bytes and commits it with an MD5 checksum. asc-mcp does this in one upload_screenshots call per display type and locale. It checks the pixel size against Apple's accepted sizes first, so a wrong size is refused before anything is sent."}}, {"@type": "Question", "name": "What screenshot sizes does App Store Connect accept for iPhone?", "acceptedAnswer": {"@type": "Answer", "text": "For the 6.9 inch and 6.7 inch iPhone display types Apple accepts 1260x2736, 1290x2796 and 1320x2868. For 6.5 inch it accepts 1284x2778 and 1242x2688. For 6.1 inch it accepts 1179x2556, 1170x2532, 1125x2436 and 1080x2340. Landscape is the same sizes turned sideways. Source: Apple's screenshot specifications page."}}, {"@type": "Question", "name": "Can an agent edit the App Store description and keywords?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, on a version that is still editable: prepare for submission, rejected, metadata rejected, developer rejected or invalid binary. update_version_metadata writes description, keywords, what's new, promotional text, the marketing, support and privacy policy URLs, plus the app name and subtitle. It refuses text over Apple's limits before writing."}}, {"@type": "Question", "name": "What are the App Store character limits?", "acceptedAnswer": {"@type": "Answer", "text": "App name 30 characters. Subtitle 30. Promotional text 170. Keywords 100 in total, comma separated. Description 4000. What's new 4000."}}, {"@type": "Question", "name": "Can an agent replace the screenshots already on the listing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, with replace: true and confirm: true. That deletes the current screenshots in that display type's set before the upload, so the agent is told to ask the person first."}}]}]}</script>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="top">
+    <a href="/" class="mark" style="border:0">asc<b>-</b>mcp</a>
+    <a href="/#pipeline">Pipeline</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#faq">Limits</a>
+    <a href="https://github.com/pofky/asc-mcp">GitHub</a>
+    <span class="ver">v1.14.2</span>
+  </nav>
+</div>
+<main>
+<header class="hero">
+  <div class="wrap narrow">
+    <span class="eyebrow">Field notes</span>
+    <h1>Upload App Store screenshots and metadata from an AI agent</h1>
+    <p class="standfirst">Yes. Your agent can upload every screenshot. It can rewrite every field. All over the App Store Connect API. The trick is catching Apple's size and length rules before the upload. Not after.</p>
+    <p class="meta">9 December 2026 &middot; Povilas Konopackas &middot; from the source and tool definitions of <a href="/">asc-mcp</a></p>
+  </div>
+</header>
+
+<article>
+<div class="wrap narrow">
+
+<h2>The short answer</h2>
+<p>Two tools do it. <code>upload_screenshots</code> sends one display type in one locale. <code>update_version_metadata</code> writes the text. Both are in asc-mcp. Both run from Claude Code or Cursor or any MCP client.</p>
+<pre><code>upload_screenshots { "app_id": "...", "display_type": "APP_IPHONE_67",
+  "files": ["/abs/01.png", "/abs/02.png"], "locale": "en-US" }</code></pre>
+
+<h2>Why screenshot uploads fail</h2>
+<p>Apple takes a short list of exact pixel sizes per device. One pixel off and the upload dies. Often after the bytes are already sent.</p>
+<p>asc-mcp reads the PNG or JPEG header on your machine first. A wrong size is refused with the sizes Apple does take. Nothing is uploaded.</p>
+<div class="rule"><span class="lbl">Accepted sizes, portrait</span>
+<p><code>APP_IPHONE_69</code> and <code>APP_IPHONE_67</code>: 1260x2736 &middot; 1290x2796 &middot; 1320x2868<br>
+<code>APP_IPHONE_65</code>: 1284x2778 &middot; 1242x2688<br>
+<code>APP_IPHONE_61</code>: 1179x2556 &middot; 1170x2532 &middot; 1125x2436 &middot; 1080x2340<br>
+<code>APP_IPAD_PRO_3GEN_129</code>: 2064x2752 &middot; 2048x2732</p></div>
+<p>Landscape is the same size turned sideways. Source: <a href="https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications">Apple's screenshot specifications</a>. Display types not in this list are not checked on your machine. Apple decides those.</p>
+
+<h2>How the upload works</h2>
+<p>Apple's API takes a screenshot in three steps. Reserve it. Send the bytes to the upload URLs Apple returns. Commit it with an MD5 checksum.</p>
+<p>The tool does all three per file. In order. Then it polls the delivery state so you know Apple processed it.</p>
+<p>If one file fails half way the reply names what already went up. The agent retries only the rest. No duplicates.</p>
+
+<h2>Replacing what is live</h2>
+<p>Uploads add to the set. To swap the set pass <code>replace: true</code> and <code>confirm: true</code>. That deletes the current screenshots for that display type first. The agent is told to ask you before it does.</p>
+
+<h2>Metadata and Apple's character limits</h2>
+<p><code>update_version_metadata</code> counts before it writes. Over a limit? Nothing is written. The reply names the field and the count.</p>
+<ul>
+<li>App name: 30</li>
+<li>Subtitle: 30</li>
+<li>Promotional text: 170</li>
+<li>Keywords: 100 in total</li>
+<li>Description: 4000</li>
+<li>What's new: 4000</li>
+</ul>
+<p>It also sets the marketing URL. And the support and privacy policy URLs. Pass <code>locale</code> to edit one language at a time.</p>
+
+<h2>Which version it edits</h2>
+<p>Only a version you can still change. That means prepare for submission or one of the rejected states or invalid binary. A live version is never touched.</p>
+<p>Shipping on iOS and macOS at once? The tool will not guess. Pass <code>platform</code>.</p>
+
+<h2>Try it</h2>
+<p>Add the server. Paste your Issuer ID into the chat. It finds your downloaded key and connects. <a href="/#setup">Setup steps</a>.</p>
+<pre><code>claude mcp add asc-mcp -- npx -y @pofky/asc-mcp</code></pre>
+<p>Uploads and edits are Pro. Ask your agent to run <code>asc_start_trial</code> for 7 days of all 45 tools. No card. Then $9 a month. See <a href="/#pricing">pricing</a>.</p>
+<p>Shipping the whole release? Read <a href="/writing/can-ai-submit-app-to-app-store/">can an AI agent submit an app to the App Store</a> and <a href="/writing/app-store-connect-api-limits/">what the API cannot do</a>.</p>
+
+<h2>Questions</h2>
+<h3>Can an AI agent upload App Store screenshots?</h3><p>Yes. Over the App Store Connect API an agent reserves each screenshot, uploads the bytes and commits it with an MD5 checksum. asc-mcp does this in one upload_screenshots call per display type and locale. It checks the pixel size against Apple's accepted sizes first, so a wrong size is refused before anything is sent.</p><h3>What screenshot sizes does App Store Connect accept for iPhone?</h3><p>For the 6.9 inch and 6.7 inch iPhone display types Apple accepts 1260x2736, 1290x2796 and 1320x2868. For 6.5 inch it accepts 1284x2778 and 1242x2688. For 6.1 inch it accepts 1179x2556, 1170x2532, 1125x2436 and 1080x2340. Landscape is the same sizes turned sideways. Source: Apple's screenshot specifications page.</p><h3>Can an agent edit the App Store description and keywords?</h3><p>Yes, on a version that is still editable: prepare for submission, rejected, metadata rejected, developer rejected or invalid binary. update_version_metadata writes description, keywords, what's new, promotional text, the marketing, support and privacy policy URLs, plus the app name and subtitle. It refuses text over Apple's limits before writing.</p><h3>What are the App Store character limits?</h3><p>App name 30 characters. Subtitle 30. Promotional text 170. Keywords 100 in total, comma separated. Description 4000. What's new 4000.</p><h3>Can an agent replace the screenshots already on the listing?</h3><p>Yes, with replace: true and confirm: true. That deletes the current screenshots in that display type's set before the upload, so the agent is told to ask the person first.</p>
+
+</div>
+</article>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-links">
+      <a href="/">Home</a>
+      <a href="https://www.npmjs.com/package/@pofky/asc-mcp">npm</a>
+      <a href="https://github.com/pofky/asc-mcp">GitHub</a>
+      <a href="/writing/app-store-connect-api-limits/">API limits</a>
+      <a href="https://asc-mcp-license.remewdy.workers.dev/terms">Terms</a>
+      <a href="https://asc-mcp-license.remewdy.workers.dev/privacy">Privacy</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+    <p style="margin:0">asc-mcp v1.14.2, MIT licensed. Built and maintained by Povilas Konopackas, sole trader,
+      Lithuania. Not affiliated with, endorsed by or sponsored by Apple Inc. Apple, App Store, App Store Connect, TestFlight, Xcode and iOS are trademarks of Apple Inc.
+      Polar is a trademark of its respective owner.</p>
+    <p style="margin:8px 0 0">Last updated 9 December 2026.</p>
+  </div>
+</footer>
+<script>
+// One request, once per page load, to our own license worker. It sends the
+// path and nothing else: no cookie, no identifier, no third party, no library.
+// It exists so the funnel has a denominator; see /privacy on that host.
+try {
+  fetch(
+    'https://asc-mcp-license.remewdy.workers.dev/b?p=' + encodeURIComponent(location.pathname),
+    { mode: 'no-cors', keepalive: true, cache: 'no-store' }
+  ).catch(function () { /* blocked or offline: nothing to report */ });
+} catch (e) { /* a counter must never be able to break the page */ }
+</script>
+</body>
+</html>

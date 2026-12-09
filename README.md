@@ -200,6 +200,14 @@ A handful of things Apple does not expose to API keys. The MCP never pretends ot
 - **Compiling the binary.** Needs Xcode on your Mac (`build_and_archive` runs it locally).
 - **Posting a public review reply.** `draft_review_response` writes it; you paste it in the website.
 
+## Guides
+
+- [Can an AI agent submit an app to the App Store?](https://asc-mcp.pages.dev/writing/can-ai-submit-app-to-app-store/)
+- [Upload App Store screenshots and metadata from an AI agent](https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/) (accepted pixel sizes, character limits)
+- [What the App Store Connect API cannot do](https://asc-mcp.pages.dev/writing/app-store-connect-api-limits/)
+- [A fastlane alternative for AI agents](https://asc-mcp.pages.dev/writing/fastlane-alternative-for-ai-agents/)
+- [ITMS-91053 Missing API declaration, explained](https://asc-mcp.pages.dev/writing/itms-91053/)
+
 ## How Sampling works (zero extra cost)
 
 `triage_reviews` and `draft_review_response` use the MCP Sampling primitive. When you call one of these tools, this server sends a `sampling/createMessage` request back to your own MCP client. Your client runs the LLM locally (Claude Desktop uses your account; Claude Code uses its session). We never call Anthropic from our side.

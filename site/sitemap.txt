@@ -1,0 +1,7 @@
+https://asc-mcp.pages.dev/
+https://asc-mcp.pages.dev/writing/license-server/
+https://asc-mcp.pages.dev/writing/app-store-connect-api-limits/
+https://asc-mcp.pages.dev/writing/itms-91053/
+https://asc-mcp.pages.dev/writing/fastlane-alternative-for-ai-agents/
+https://asc-mcp.pages.dev/writing/can-ai-submit-app-to-app-store/
+https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/

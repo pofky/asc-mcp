@@ -2,6 +2,8 @@
 
 ## Currently Active
 
+**Health check and discovery (2026-12-09):** 782/782 tests, 1.14.2 live. Trial row 103 (8 Dec) got a personal note; row 102 lapsed. Google had indexed only the homepage because the sitemap never fetched after 22 Nov: resubmitted, plus sitemap.txt. New page /writing/upload-app-store-screenshots-from-ai-agent/ live (site 39d43f27), IndexNow 7 URLs, README Guides section.
+
 **1.14.2 released (2026-12-04): audit fixes live on every surface, master repaired, trial note sent to row 102.** Operator: no bigger free tier, no domain until traction.
 
 **Funnel audit (2026-12-03): 4 fixes on `fix/funnel-audit-2026-12-03` for 1.14.2, not released.**

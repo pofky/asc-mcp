@@ -37,6 +37,7 @@
 - Field notes, what the App Store Connect API cannot do (ten refusals with the error each returns, the manual path round each, and three calls that succeed and still surprise you): https://asc-mcp.pages.dev/writing/app-store-connect-api-limits/
 - A fastlane alternative for AI agents (what deliver and pilot do, the typed tool for each, and what still needs your Mac): https://asc-mcp.pages.dev/writing/fastlane-alternative-for-ai-agents/
 - Can an AI agent submit an app to the App Store? (yes for every API step through submit_for_review; what a person still does on the website): https://asc-mcp.pages.dev/writing/can-ai-submit-app-to-app-store/
+- Upload App Store screenshots and metadata from an AI agent (accepted pixel sizes per display type, the reserve, upload and commit flow, Apple character limits, which version is editable): https://asc-mcp.pages.dev/writing/upload-app-store-screenshots-from-ai-agent/
 - Field notes, ITMS-91053 Missing API declaration (what the email means, how to find the API and SDK behind it, every reason code, and ITMS-91061): https://asc-mcp.pages.dev/writing/itms-91053/
 - Field notes, seven ways a license server cuts off paying customers (Polar webhooks, cancel versus revoke, webhook signature encoding, org-wide event fan-out, renewal grace, trial and paid key collision): https://asc-mcp.pages.dev/writing/license-server/
 - Terms: https://asc-mcp-license.remewdy.workers.dev/terms
