@@ -2,6 +2,8 @@
 
 ## Currently Active
 
+**Show HN posted (2026-12-09):** item 50828821, first comment in. IH blocked until the account comments; Reddit draft for the operator.
+
 **1.14.3 released (2026-12-09):** npm, GitHub .mcpb, registry, site, Glama synced. Driven on the published package (3 tools clean, 45 with key).
 
 **Health check and discovery (2026-12-09):** 782/782 tests, 1.14.2 live. Trial row 103 (8 Dec) got a personal note; row 102 lapsed. Google had indexed only the homepage because the sitemap never fetched after 22 Nov: resubmitted, plus sitemap.txt. New page /writing/upload-app-store-screenshots-from-ai-agent/ live (site 39d43f27), IndexNow 7 URLs, README Guides section.
