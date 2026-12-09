@@ -4,7 +4,7 @@ Updated 2026-12-09. Branch `master`.
 
 ## Where things stand
 
-**9 Dec, later: 1.14.3 live on npm, GitHub (release with .mcpb), MCP registry (workflow 48369536374 success) and site `ba121699`.** Ships the assign_build_to_group all-builds fix, the asc_guide iap review-path note and the README Guides section. Driven on the published package: clean HOME 3 tools, real Issuer ID 45 tools and list_apps OK. npm login had expired: `npm login --auth-type=web` under `script`, then the release script stopped at EOTP after `release: v1.14.3`, then `script -q <log> npm publish --access public --auth-type=web` printed the link, operator approved, then tag, push, `gh release` (notes = only the v1.14.3 section) and site deploy by hand. Glama synced to `c335fbe`.
+**9 Dec, later: 1.14.3 live on npm, GitHub (release with .mcpb), MCP registry (workflow 48369536374 success) and site `ba121699`.** Ships the assign_build_to_group all-builds fix, the asc_guide iap review-path note and the README Guides section. Driven on the published package: clean HOME 3 tools, real Issuer ID 45 tools and list_apps OK. npm login had expired: `npm login --auth-type=web` under `script`, then the release script stopped at EOTP after `release: v1.14.3`, then `script -q <log> npm publish --access public --auth-type=web` printed the link, operator approved, then tag, push, `gh release` (notes = only the v1.14.3 section) and site deploy by hand. Glama synced to `c335fbe`; Auto-Release published 1.14.3 as Latest.
 
 **9 Dec: health check green, one new trial, Google search was the hole, new answer page live.**
 
