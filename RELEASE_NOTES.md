@@ -1,3 +1,13 @@
+# v1.14.3: TestFlight groups tell the truth, and the in-app purchase playbook covers review
+
+Fixed:
+- `assign_build_to_group` on an internal group that gets every build now says so first, before it asks you to confirm anything. Before, it warned the assignment "cannot be recalled", then failed with Apple's error. It also no longer says a build is ready to install without checking it is valid and has export compliance.
+- `asc_guide topic:iap` now covers the rejection we hit ourselves. App Review must reach every product from a fresh install on iPhone and on iPad. Write the path in the review notes with `set_review_contact`. And check the Paid Apps Agreement is active before you submit.
+
+Also: the README links the guides on the site, starting with the new one on uploading screenshots and metadata from an agent.
+
+Existing users need nothing from this release.
+
 # v1.14.2: the setup check stops failing working installs
 
 Fixed:
