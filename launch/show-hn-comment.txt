@@ -1,0 +1,11 @@
+Hi HN. I make small iOS apps on the side, and the part I always dreaded was App Store Connect. Screenshots for every device size, metadata, age rating questions, then submit and wait.
+
+So I built an MCP server that lets Claude Code or Cursor do that through Apple's official API. I've used it to take one of my own apps from a new bundle ID to an approved 1.0.
+
+What surprised me is how much can't be done through the API at all. You can't create the app record, fill in the privacy label or set EU trader status. You also can't send an app's first in-app purchases to review, only the website can. So when the agent hits one of those it stops and tells you which screen to open, instead of failing halfway through. submit_for_review refuses to run if it would orphan your IAPs, which bit me once.
+
+Anything that changes your app shows a preview first, and submit and release need confirm: true, so the agent has to be told twice. Your .p8 key stays on your machine.
+
+It's MIT licensed. Six tools are free, the rest have a 7 day trial and then it's $9/mo. There are free servers too and some of them are good. I'm mostly trying to make this the careful one.
+
+Would love any feedback, especially if someone has found a way to automate the privacy label. Happy to be wrong there.

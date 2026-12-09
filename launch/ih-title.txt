@@ -1,0 +1,1 @@
+I let my coding agent handle App Store Connect. Here is what it still can't do.

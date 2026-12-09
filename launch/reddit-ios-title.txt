@@ -1,0 +1,1 @@
+Things the App Store Connect API can't do (learned the slow way)

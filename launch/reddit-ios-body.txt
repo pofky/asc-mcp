@@ -1,0 +1,17 @@
+I spent a good while driving App Store Connect only through its API to ship one of my apps. The automation was nice. But the most useful thing I came away with was a list of walls. I could not find it written down in one place so here it is. Hope it saves someone an afternoon.
+
+1. You can't create an app record. POST /v1/apps returns 403 for every API key and every role. App Groups are the same. Portal only.
+
+2. The App Privacy nutrition label is not in the public API. There is no way to script "Data Not Collected" across apps.
+
+3. EU DSA trader status has no API field at all. It is a legal statement about you anyway so maybe that is fair.
+
+4. An app's very first in-app purchases can't be sent to review through the API. You get FIRST_NON_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION. Only the website can attach them to the version. Later products work fine over the API. Watch out here. A script that submits the version alone leaves the products behind.
+
+5. A least-privilege API key can't do cloud signing. You get a permission error or "no profiles found". What worked for me: make IOS_APP_STORE profiles with POST /v1/profiles, install them, then export with manual signing and an explicit bundle ID to profile map.
+
+Two smaller ones. Subscription state only updates when you PATCH the subscription itself. So after price, availability and screenshots it can sit in MISSING_METADATA until you send a no-op PATCH. And a universal app with portrait-only orientation fails the iPad multitasking check on upload. Either support iPad layouts or set the device family to iPhone only.
+
+Pretty much everything else can be scripted. Metadata, screenshots, builds, TestFlight, age rating, pricing, submit, release, phased rollout.
+
+Full disclosure: I wrapped all this into an MCP server so my coding agent can do it. It stops at each of the walls above and says what to click. It is called asc-mcp (https://asc-mcp.pages.dev). Some of it is free and the rest is paid. Happy to answer questions about any of the five either way. And if someone has found a way around the privacy label I would love to be wrong.

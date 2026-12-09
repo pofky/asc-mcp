@@ -1,0 +1,29 @@
+Hi IH. I make small iOS apps on the side. I like writing the code. I do not like App Store Connect.
+
+Every release it is the same pile. Metadata in each language. Screenshots for each device size. Age rating questions. Prices. Review notes. Then submit and wait.
+
+So over the last few months I built a small tool for myself. It is called asc-mcp. It is an MCP server. That means your AI coding app (Claude Code, Cursor, Claude Desktop and others) can work with App Store Connect through Apple's official API. You ask in plain words. The agent does the clicking.
+
+I used it to take one of my own apps from a new bundle ID all the way to an approved 1.0. It has 45 tools now. Most exist because something broke on me first.
+
+The thing I did not expect: the most useful part is not a tool. It is being honest about what Apple's API will not let you do.
+
+You can't create the app record itself. The API says no to every key.
+You can't fill in the privacy nutrition label. That part is not in the public API.
+You can't set your EU trader status.
+You can't send an app's very first in-app purchases to review. Only the website can attach them to the version.
+You can't create a signing certificate with a limited key.
+
+So the agent stops at each of those. It tells you which screen to open. Then it picks up where it left off. That turned out to matter more to me than any feature.
+
+Two choices I made on purpose. Anything that changes your app shows you a preview first. Submit and release only run when you say yes a second time. And your Apple key stays on your Mac. Calls go straight to Apple.
+
+On money. There are free App Store Connect servers out there and some are good. I did not try to beat them. Six tools stay free for good. The rest come with a 7-day trial with no card. After that it is $9 a month. A few people pay for it. That is honestly where it is.
+
+One thing I got wrong. For three months npm served an old version of the package. People installed 13 tools while the repo had 40. I only noticed when someone's setup did not match my own docs. Now I check every release from a clean install. If you ship a CLI please learn from me.
+
+I would really like to hear where you get stuck when you ship an app. Or what would make you trust an agent with your release. Any feedback helps.
+
+If you want to try it: https://asc-mcp.pages.dev
+
+Thanks for reading.
