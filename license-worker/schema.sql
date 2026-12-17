@@ -30,7 +30,10 @@ CREATE TABLE IF NOT EXISTS licenses (
   trial_lapsed_emailed_at TEXT,
   -- When this address opted out of product email. See
   -- migrations/0004-marketing-opt-out.sql.
-  marketing_opt_out_at TEXT
+  marketing_opt_out_at TEXT,
+  -- When a trial key first submitted a version to App Review. See
+  -- migrations/0005-trial-submitted.sql.
+  trial_submitted_at TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_licenses_key ON licenses(key);

@@ -4,7 +4,8 @@
  * Endpoints:
  *   POST /validate       - check a license key, return tier
  *   POST /webhook/polar  - Polar subscription webhook (create/cancel keys)
- *   POST /trial          - mint a 7-day Pro trial (in-agent, no card)
+ *   POST /trial          - mint a one-release Pro trial (in-agent, no card)
+ *   POST /trial/submitted - a trial key submitted its release: trial ends TRIAL_AFTER_SUBMIT_DAYS later
  *   GET  /go             - counted redirect to checkout (buy-intent attribution)
  *   GET  /health         - liveness check
  *   GET  /success        - post-checkout redirect
@@ -18,6 +19,8 @@
 import {
   CHECKOUT_URL,
   TRIAL_DAYS,
+  TRIAL_AFTER_SUBMIT_DAYS,
+  trialExpiryAfterSubmit,
   isValidToolName,
   isValidFingerprint,
   isValidEmail,
@@ -367,6 +370,10 @@ async function handleRequest(
 
       if (url.pathname === "/trial" && request.method === "POST") {
         return await handleTrial(request, env, corsHeaders);
+      }
+
+      if (url.pathname === "/trial/submitted" && request.method === "POST") {
+        return await handleTrialSubmitted(request, env, corsHeaders);
       }
 
       if (url.pathname === "/b") {
@@ -882,7 +889,75 @@ async function trialsCreatedToday(env: Env): Promise<number> {
 }
 
 /**
- * Mint a 7-day Pro trial, no card, called by the MCP server on the user's
+ * A trial key has just submitted a version to App Review: the trial's one free
+ * release is under way, so it now ends `TRIAL_AFTER_SUBMIT_DAYS` from here, or
+ * at its existing expiry if that is sooner. Called by the MCP server after a
+ * successful `submit_for_review` on a trial key.
+ *
+ * Only the first call moves the date: `trial_submitted_at` is set once, so a
+ * resubmission after a rejection keeps the window the first one opened. A key
+ * that is not an active trial is answered `{ ok: false }` with 200, because the
+ * caller has nothing to do about it and the submission itself already worked.
+ * The key is the secret here, as on /validate, so there is no further check.
+ */
+async function handleTrialSubmitted(
+  request: Request,
+  env: Env,
+  headers: Record<string, string>,
+): Promise<Response> {
+  let body: { key?: unknown };
+  try {
+    body = (await request.json()) as { key?: unknown };
+  } catch {
+    return json({ ok: false, error: "bad_request" }, headers, 400);
+  }
+  if (typeof body?.key !== "string" || body.key.length > 200) {
+    return json({ ok: false, error: "bad_request" }, headers, 400);
+  }
+
+  const now = new Date();
+  let row: { expires_at: string | null; active: number; source: string; email: string | null; trial_submitted_at: string | null } | null;
+  try {
+    row = await env.DB.prepare(
+      "SELECT expires_at, active, source, email, trial_submitted_at FROM licenses WHERE key = ?",
+    )
+      .bind(body.key)
+      .first();
+  } catch {
+    // Column not migrated yet: the trial keeps its existing end, which is the
+    // pre-1.15 behaviour, and nothing breaks for the caller.
+    console.error("trial/submitted: trial_submitted_at column missing");
+    return json({ ok: false, error: "unavailable" }, headers);
+  }
+
+  if (!row || row.source !== "trial" || !isLicenseUsable(row, now).usable) {
+    return json({ ok: false, error: "not_trial" }, headers);
+  }
+
+  let expires = row.expires_at;
+  if (!row.trial_submitted_at) {
+    expires = trialExpiryAfterSubmit(row.expires_at, now);
+    await env.DB.prepare(
+      "UPDATE licenses SET expires_at = ?, trial_submitted_at = ? WHERE key = ? AND trial_submitted_at IS NULL",
+    )
+      .bind(expires, now.toISOString(), body.key)
+      .run();
+    await recordIntent(env, "trial_submitted", "submit_for_review");
+  }
+
+  return json(
+    {
+      ok: true,
+      expires,
+      days_remaining: daysRemaining(expires, now),
+      checkout_url: buildCheckoutUrl("trial_submitted", row.email ?? undefined),
+    },
+    headers,
+  );
+}
+
+/**
+ * Mint a one-release Pro trial, no card, called by the MCP server on the user's
  * machine when they ask their agent to start a trial.
  *
  * The abuse anchor is `fingerprint`: a salted SHA-256 of the user's App Store
@@ -1552,14 +1627,14 @@ async function handleKeyLookup(
     <h1>Check your email</h1>
     <p>If <strong>${escapeHtml(email)}</strong> has an active license, the key is on its way from asc-mcp (sender address license@brewist.app, the mail service asc-mcp uses), with the steps to set it up. It usually takes a few seconds, so look in spam if it is not there.</p>
     <p>Nothing after a few minutes? It may be a different address: use the one you checked out with, or write to <a href="mailto:povkonop@gmail.com?subject=ASC%20MCP%20Pro%20license">povkonop@gmail.com</a>.</p>
-    <p>Never had one? Pro is ${PRO_PRICE}, and there is a free 7-day trial you start from inside your agent by asking it to run <code>asc_start_trial</code>.</p>
+    <p>Never had one? Pro is ${PRO_PRICE}, and there is a free trial for one full release that you start from inside your agent by asking it to run <code>asc_start_trial</code>.</p>
   `, headers, 200, { title: "Check your email", noindex: true });
 }
 
 function handlePrivacy(headers: Record<string, string>): Response {
   return html(`
     <h1>Privacy Policy</h1>
-    <p><em>Last updated: November 12, 2026</em></p>
+    <p><em>Last updated: December 17, 2026</em></p>
 
     <h2>What we collect</h2>
     <p>When you purchase a Pro license, we store:</p>
@@ -1569,13 +1644,14 @@ function handlePrivacy(headers: Record<string, string>): Response {
       <li>Your subscription ID (for managing renewals and cancellations)</li>
       <li>If you used <code>asc_start_trial</code> to fetch your paid key before 31 October 2026, the same one-way fingerprint described below, recorded once. Since then a paid key is only ever sent to the email address on the subscription, and no new fingerprint is recorded for it</li>
     </ul>
-    <p>When you start a free 7-day trial with the <code>asc_start_trial</code> tool, we store:</p>
+    <p>When you start a free trial with the <code>asc_start_trial</code> tool, we store:</p>
     <ul>
       <li>The email address you give the tool, so we can send you the key</li>
       <li>A generated license key and its expiry date</li>
       <li>A one-way SHA-256 fingerprint of your App Store Connect Issuer ID (see below)</li>
       <li>The name of the tool you were trying to use when you started the trial, if any</li>
       <li>The date the record was created, and the date each of the emails described below was sent, so that none is sent twice</li>
+      <li>The date the trial first submitted a version to App Review, if it does, because that date sets when the trial ends</li>
     </ul>
     <p>If you unsubscribe from our emails, we store the time you did, on the same record, so that the instruction is kept. It stays as long as the record does, and deleting the record deletes it too.</p>
     <p>Using the free tier, or using Pro once your key is set, stores nothing with us. The server runs locally on your machine, and what it keeps there is listed under What is saved on your own machine.</p>
@@ -1590,14 +1666,15 @@ function handlePrivacy(headers: Record<string, string>): Response {
       <li>Your .p8 private key never leaves your machine. It signs a short-lived token there; that token names your Key ID and Issuer ID and goes to Apple only. None of them is sent to us, and your Issuer ID reaches us only as the one-way digest described above, only when you call <code>asc_start_trial</code></li>
       <li>No App Store Connect data passes through our servers</li>
       <li>No usage analytics or telemetry from the software. The MCP server does not report which tools you run, or when, or how often, apart from the one tool name a trial request may carry, listed above. Our marketing site does count page views, in the aggregate form described below</li>
-      <li>No cookies, no advertising identifiers, no third-party trackers</li>
+      <li>No cookies, no advertising identifiers and no third-party trackers in the software or on our website. Email is different: see Email delivery.</li>
     </ul>
 
     <h2>How your data flows</h2>
-    <p>The MCP server runs locally. It talks directly to Apple's API from your computer. It makes exactly two kinds of call to our infrastructure, both of which you control:</p>
+    <p>The MCP server runs locally. It talks directly to Apple's API from your computer. It makes exactly three kinds of call to our infrastructure, all of which you control:</p>
     <ul>
       <li>A license key validation check, sending only the license key string. This happens on startup when you have a key set, and the result is cached for 24 hours.</li>
       <li>A trial request, sending the email you provided, the one-way fingerprint, and the tool name. This happens only when you call <code>asc_start_trial</code>.</li>
+      <li>On a trial key only, a note that the trial has submitted a version to App Review, sending only the license key string. This happens once, right after <code>submit_for_review</code> succeeds, and it is what starts the trial's last ${TRIAL_AFTER_SUBMIT_DAYS} days. Nothing about the app or the version is sent.</li>
     </ul>
     <p>Separately, when you click a subscribe link from inside your agent, it passes through a redirect on our server that increments a daily counter of the form "3 people clicked the buy link from the submit_for_review tool today". That counter holds a date, a tool name and a number. It records no identifier, no IP address, no user agent, and nothing that could be tied back to you. Your browser's user agent string is read at the moment of the request, and only to tell a crawler apart from a person so that the two are counted separately; it is not stored. A link we email you may carry your address in it as a checkout prefill, so you do not have to retype it; that value is passed to the checkout and is not written to the counter.</p>
     <p>Our marketing site counts page views the same way. Each page asks our own server to add one to a daily count of the form "12 views of the home page today". The only thing the page puts in that request is the path you are on. It is an ordinary web request, so it also carries what your browser attaches to every request it makes, including your IP address and your user agent; we read the user agent and the browser's prefetch headers at that moment, for the same reason as above, to count a crawler separately from a person. Neither is stored, and neither reaches the counter. What is written down is a date, a page name and a number: no cookie, no local storage, no advertising or device identifier, and no third-party analytics service. The stored count cannot distinguish you from any other visitor, or one of your visits from the next, and there is nothing in it to link back to a license, a trial or an email address.</p>
@@ -1624,7 +1701,7 @@ function handlePrivacy(headers: Record<string, string>): Response {
     <p>License data is stored on Cloudflare D1 (EU region). Cloudflare acts as our infrastructure provider under their <a href="https://www.cloudflare.com/cloudflare-customer-dpa/">Data Processing Agreement</a>.</p>
 
     <h2>Email delivery</h2>
-    <p>License keys, a reminder shortly before a trial ends and one note shortly after it, deletion confirmation links and the occasional product notice are sent through <a href="https://www.brevo.com/">Brevo</a>, a French email provider acting as our processor under their data processing agreement. They receive your email address and the message, and they keep their own delivery records for it.</p>
+    <p>License keys, a reminder shortly before a trial ends and one note shortly after it, deletion confirmation links and the occasional product notice are sent through <a href="https://www.brevo.com/">Brevo</a>, a French email provider acting as our processor under their data processing agreement. They receive your email address and the message, and they keep their own delivery records for it. Brevo records whether each message was delivered and, where your mail app loads images, when it was opened; if a message contains a link, Brevo may also record that it was clicked. Those records can include the time and your IP address. We can see them per message, and we read them to check that our mail arrives and is read, and to understand why trials end. We do not use them to build a profile of you. Blocking remote images in your mail app stops most open tracking. Brevo keeps these records under its own retention schedule. Deleting your record at <a href="/delete">/delete</a> does not remove them; write to ${CONTACT_EMAIL} if you want them removed too.</p>
 
     <h2>Payment processing</h2>
     <p>Payments are handled by <a href="https://polar.sh">Polar.sh</a>, who acts as Merchant of Record. We never see your credit card details. Polar's privacy policy applies to the checkout process.</p>
@@ -1644,6 +1721,7 @@ function handlePrivacy(headers: Record<string, string>): Response {
       <li>The one-way Issuer ID fingerprint: our legitimate interest in not giving the same person an unlimited number of free trials, and in honouring a key request a machine made before 31 October 2026 (Article 6(1)(f)). We considered doing this with the email alone and rejected it, because that would let anyone burn a stranger's trial by typing their address.</li>
       <li>The user agent, prefetch headers and IP address that reach our server while a page view or a buy-link click is being counted: our legitimate interest in knowing how many real people arrive, and in keeping automated traffic out of a payment funnel (Article 6(1)(f)). None of it is stored, and what is stored is a count that identifies nobody.</li>
       <li>An email to someone who has started a trial or held a subscription, about that product: our legitimate interest in asking a small number of our own users what they thought and whether they want to continue (Article 6(1)(f)). For a trial that is two automated messages, one shortly before it ends and one shortly after, and occasionally one personal note from the developer. Every such message names us, says why you are receiving it and carries a free opt-out, and you can object at any time under Article 21(2) by using the unsubscribe link where the message has one, by replying with the word stop, or by writing to the address below. The link takes effect immediately. A reply is read and acted on by hand, normally within two working days, and a message already scheduled inside that time may still arrive. After that we will not email you about the product again. The emails a license needs in order to work, the key itself and a deletion confirmation link, are not affected.</li>
+      <li>Delivery, open and click records held by our email provider: our legitimate interest in knowing that our mail arrives and is read, and why trials end (Article 6(1)(f)). You can object at any time by writing to ${CONTACT_EMAIL}.</li>
       <li>The time you opted out of product email: our legitimate interest, and yours, in keeping that instruction (Article 6(1)(f)).</li>
       <li>The name of the tool you started a trial from: our legitimate interest in knowing which features lead people to try the product (Article 6(1)(f)).</li>
     </ul>
@@ -1659,14 +1737,14 @@ function handlePrivacy(headers: Record<string, string>): Response {
   `, headers, 200, {
     title: "Privacy Policy",
     canonical: "https://asc-mcp-license.remewdy.workers.dev/privacy",
-    head: `\n<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"asc-mcp","item":"https://asc-mcp.pages.dev/"},{"@type":"ListItem","position":2,"name":"Privacy Policy"}]},{"@type":"WebPage","name":"Privacy Policy","url":"https://asc-mcp-license.remewdy.workers.dev/privacy","dateModified":"2026-10-31","isPartOf":{"@type":"WebSite","url":"https://asc-mcp.pages.dev/"}}]}</script>`,
+    head: `\n<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"asc-mcp","item":"https://asc-mcp.pages.dev/"},{"@type":"ListItem","position":2,"name":"Privacy Policy"}]},{"@type":"WebPage","name":"Privacy Policy","url":"https://asc-mcp-license.remewdy.workers.dev/privacy","dateModified":"2026-12-17","isPartOf":{"@type":"WebSite","url":"https://asc-mcp.pages.dev/"}}]}</script>`,
   });
 }
 
 function handleTerms(headers: Record<string, string>): Response {
   return html(`
     <h1>Terms of Service</h1>
-    <p><em>Last updated: November 17, 2026</em></p>
+    <p><em>Last updated: December 17, 2026</em></p>
 
     <h2>What this is</h2>
     <p>asc-mcp is an independent developer tool that connects AI coding agents to Apple's App Store Connect API. It runs locally on your machine. It is not affiliated with, endorsed by, or sponsored by Apple Inc.</p>
@@ -1682,11 +1760,11 @@ function handleTerms(headers: Record<string, string>): Response {
     <p>Six of the 45 tools are free with no subscription: <code>asc_setup_check</code>, <code>asc_guide</code>, <code>asc_start_trial</code>, <code>list_apps</code>, <code>app_details</code> and <code>review_status</code>. Two of those (the setup check and the playbook) need nothing at all; the other four need your own Apple API key like every other tool here: the trial starter to tell one Apple developer account from another, the remaining three to read from App Store Connect. Ten of the other 38 only read, and each call to any of them counts against a preview of 5 calls in total per machine, with no subscription and no email address: <code>list_reviews</code>, <code>sales_report</code>, <code>release_preflight</code>, <code>daily_briefing</code>, <code>release_notes</code>, <code>keyword_insights</code>, <code>competitor_snapshot</code>, <code>metadata_diff</code>, <code>list_builds</code> and <code>list_beta_groups</code>. The preview is not offered on a machine where a trial or a subscription has already ended. It is a courtesy, not part of the paid service, and a later version of the software may change or remove it. Beyond the preview, all 38, covering customer reviews, sales reports, preflight audits, review triage and reply drafting, and the full write/control plane (metadata, screenshots, builds, TestFlight, in-app purchases, submit, release), require either a running trial or a subscription at ${PRO_PRICE}, managed through <a href="https://polar.sh">Polar.sh</a>.</p>
 
     <h2>Free trial</h2>
-    <p>You can unlock every Pro tool for 7 days at no cost by calling the <code>asc_start_trial</code> tool from your agent. No card is required, nothing renews, and there is nothing to cancel: the key simply stops working when the 7 days are up.</p>
+    <p>You can unlock every Pro tool at no cost for one full release by calling the <code>asc_start_trial</code> tool from your agent. The trial lasts until ${TRIAL_AFTER_SUBMIT_DAYS} days after a version is first submitted to App Review with the trial key, and ${TRIAL_DAYS} days at most, whichever comes first. No card is required, nothing renews, and there is nothing to cancel: the key simply stops unlocking Pro tools when the trial ends.</p>
     <p>One trial per Apple developer account. An address that has had a paid subscription does not get a new trial. The account is identified by a one-way fingerprint of your Issuer ID, described in the <a href="/privacy">privacy policy</a>. We may decline or withdraw a trial where it is being used to avoid paying for continued use, for example by cycling accounts or addresses.</p>
 
     <h2>Subscriptions</h2>
-    <p>Pro subscriptions are billed monthly through Polar at ${PRO_PRICE}, which Polar calculates and shows at checkout before you pay. You can cancel anytime through Polar's subscription management. Polar is the merchant of record: it takes the payment, calculates and collects the tax, and issues the receipt. Polar's terms of service apply to the payment process.</p>
+    <p>Pro subscriptions are billed monthly or yearly, as you choose at checkout, through Polar at ${PRO_PRICE}, which Polar calculates and shows at checkout before you pay. You can cancel anytime through Polar's subscription management. Polar is the merchant of record: it takes the payment, calculates and collects the tax, and issues the receipt. Polar's terms of service apply to the payment process.</p>
 
     <h2>No warranty</h2>
     <p>This tool is provided as-is. We make no guarantees about uptime of the license validation server, accuracy of data from Apple's API, or compatibility with future API changes. You are responsible for verifying any data before acting on it.</p>
@@ -1711,7 +1789,7 @@ function handleTerms(headers: Record<string, string>): Response {
   `, headers, 200, {
     title: "Terms of Service",
     canonical: "https://asc-mcp-license.remewdy.workers.dev/terms",
-    head: `\n<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"asc-mcp","item":"https://asc-mcp.pages.dev/"},{"@type":"ListItem","position":2,"name":"Terms of Service"}]},{"@type":"WebPage","name":"Terms of Service","url":"https://asc-mcp-license.remewdy.workers.dev/terms","dateModified":"2026-10-18","isPartOf":{"@type":"WebSite","url":"https://asc-mcp.pages.dev/"}}]}</script>`,
+    head: `\n<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"asc-mcp","item":"https://asc-mcp.pages.dev/"},{"@type":"ListItem","position":2,"name":"Terms of Service"}]},{"@type":"WebPage","name":"Terms of Service","url":"https://asc-mcp-license.remewdy.workers.dev/terms","dateModified":"2026-12-17","isPartOf":{"@type":"WebSite","url":"https://asc-mcp.pages.dev/"}}]}</script>`,
   });
 }
 
