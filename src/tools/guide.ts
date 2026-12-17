@@ -12,6 +12,8 @@
  * (and see what Pro unlocks) before paying.
  */
 
+import { PRO_PRICE, TRIAL_TERMS } from "../gate.js";
+
 export type GuideTopic =
   | "overview"
   | "setup"
@@ -51,7 +53,7 @@ const FLOWS: Record<Exclude<GuideTopic, "overview" | "limitations">, Flow> = {
     ],
     manual: [
       "MANUAL: generating the API key and downloading the .p8 is a one-time App Store Connect website action. The .p8 cannot be re-downloaded; if lost, revoke and make a new one.",
-      "Free with no time limit: three read tools (list_apps, app_details, review_status), plus asc_setup_check, asc_guide and asc_start_trial. Most Pro tools that only read work 5 times in total as a preview. The write, control and intelligence tools need Pro. To unlock all of them, call `asc_start_trial` with the user's email: 7 days, no card, and it takes effect in the running session with no restart. After that it is $9/month (VAT included; in the US, Canada and India sales tax is added at checkout) (ASC_LICENSE_KEY).",
+      `Free with no time limit: three read tools (list_apps, app_details, review_status), plus asc_setup_check, asc_guide and asc_start_trial. Most Pro tools that only read work 5 times in total as a preview. The write, control and intelligence tools need Pro. To unlock all of them, call \`asc_start_trial\` with the user's email: ${TRIAL_TERMS}, and it takes effect in the running session with no restart. After that it is ${PRO_PRICE} (ASC_LICENSE_KEY).`,
     ],
   },
 

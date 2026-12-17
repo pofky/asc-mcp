@@ -2,6 +2,7 @@ import { readdirSync, existsSync, readFileSync, writeFileSync, copyFileSync } fr
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { TRIAL_TERMS } from "./gate.js";
 
 /** Apple's standard, tool-agnostic location for the App Store Connect API key. */
 export const STANDARD_KEY_DIR = join(homedir(), ".appstoreconnect", "private_keys");
@@ -416,7 +417,7 @@ function runInitNonInteractive(
   process.stdout.write(
     (licenseKey
       ? "Pro license set, all control tools unlocked.\n"
-      : "Free tier. Ask your agent to run `asc_start_trial` for 7 days of everything, no card.\n") +
+      : `Free tier. Ask your agent to run \`asc_start_trial\`: every tool ${TRIAL_TERMS}.\n`) +
       (wrote ? "Restart your MCP client, then run `asc_setup_check`.\n" : ""),
   );
   return 0;

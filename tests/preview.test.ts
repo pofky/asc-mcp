@@ -38,7 +38,7 @@ describe("the free preview of Pro read tools", () => {
     clearLicenseCache();
   });
 
-  it(`lets a read tool through ${PREVIEW_CALLS} times, then asks for the price before the trial`, () => {
+  it(`lets a read tool through ${PREVIEW_CALLS} times, then offers the trial before the price`, () => {
     const home = freshHome();
     for (let call = 1; call <= PREVIEW_CALLS; call++) {
       expect(gated("free", "Customer reviews", "list_reviews").refusal, `call ${call}`).toBeNull();
@@ -47,7 +47,7 @@ describe("the free preview of Pro read tools", () => {
     const refused = gated("free", "Customer reviews", "list_reviews").refusal!;
     expect(refused).toContain("Customer reviews requires Pro");
     expect(refused).toContain(`You have used the ${PREVIEW_CALLS} free Pro calls`);
-    expect(refused.indexOf("$9/month")).toBeLessThan(refused.indexOf("asc_start_trial"));
+    expect(refused.indexOf("asc_start_trial")).toBeLessThan(refused.indexOf("$9/month"));
     expect(used(home)).toBe(PREVIEW_CALLS);
   });
 

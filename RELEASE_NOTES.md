@@ -1,3 +1,17 @@
+# v1.15.0: your first release is free, and there is a yearly plan
+
+The trial now covers one full release instead of seven days. Start it from the chat as before. It runs until 7 days after your first submission to App Review, or 30 days, whichever comes first. A week was often over before the first submission.
+
+New:
+- Pro has a yearly plan: $49 a year, next to $9 a month. Pick either on the checkout page.
+- When a trial submits its first version, the reply says how long the trial has left to get through review and release.
+
+Changed:
+- A refused Pro tool now offers the trial first, then the price, with one link instead of two.
+- Someone whose trial or subscription ended is told where their paid key is, instead of being sent to the trial tool.
+
+Existing users need nothing from this release. Trials started before 1.15 keep their seven days.
+
 # v1.14.3: TestFlight groups tell the truth, and the in-app purchase playbook covers review
 
 Fixed:

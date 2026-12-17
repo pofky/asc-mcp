@@ -84,7 +84,7 @@ describe("runDoctor", () => {
     );
 
     const text = formatDoctor(await runDoctor());
-    expect(text).toContain("7-day trial has ended");
+    expect(text).toContain("free trial has ended");
     expect(text).toContain("$9/month");
     expect(text).not.toContain("did not validate as Pro");
   });

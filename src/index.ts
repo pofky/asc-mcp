@@ -6,7 +6,7 @@ import { z } from "zod";
 import { ASCClient } from "./client.js";
 import { explainErrorLive } from "./errors.js";
 import { LICENSE_API_URL, validateLicense, clearLicenseCache, lastLicenseStatus, saveLicenseKey, savedLicenseKey, savedLicenseKeyPath } from "./license.js";
-import { requestTrial } from "./trial.js";
+import { requestTrial, reportTrialSubmission } from "./trial.js";
 import { registerPrompts } from "./prompts.js";
 import { installSkill, uninstallSkill } from "./skill-installer.js";
 import type { ASCConfig, Tier } from "./types.js";
@@ -46,7 +46,7 @@ import { runDoctor, formatDoctor, trialDaysLeft } from "./doctor.js";
 import { discoverPrivateKey, keyIdFromPath, runInit, parseInitArgs, injectLicenseKey } from "./setup.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PRO_PRICE, UPGRADE_URL, takePreviewNotice, previewScope, previewReplyKind, EMPTY_PREVIEW_NOTE } from "./gate.js";
+import { PRO_PRICE, trialSubmittedNote, TRIAL_TERMS, TRIAL_AFTER_SUBMIT_DAYS, TRIAL_MAX_DAYS, UPGRADE_URL, takePreviewNotice, previewScope, previewReplyKind, EMPTY_PREVIEW_NOTE } from "./gate.js";
 import { BASE_INSTRUCTIONS, instructionsFor } from "./instructions.js";
 import { toolMeta, TOOL_COUNT, type ToolName, type SetupOnlyToolName } from "./tool-meta.js";
 import { connectAccount, loadSavedCredentials, INTEGRATIONS_URL } from "./connect.js";
@@ -154,12 +154,12 @@ const SETUP_INSTRUCTIONS =
   `at ${INTEGRATIONS_URL} (Users and Access > Integrations > App Store Connect API), Generate API Key, any name, Access "App Manager", then Download (Apple allows one download). ` +
   "Then ask them to paste the Issuer ID shown above the keys list, and call asc_connect with it: it finds the downloaded .p8, files it, tests it against Apple and unlocks every tool in this session, with no config file, terminal or restart. " +
   "If they already have a key, skip straight to asking for the Issuer ID. asc_setup_check diagnoses anything that goes wrong. " +
-  `Once connected, six tools work free (list apps, app details, review status and the setup tools), ten Pro read tools give 5 free calls, and the write and control tools need Pro (${PRO_PRICE}), which asc_start_trial unlocks free for 7 days with no card. ` +
+  `Once connected, six tools work free (list apps, app details, review status and the setup tools), ten Pro read tools give 5 free calls, and the write and control tools need Pro (${PRO_PRICE}), which asc_start_trial unlocks ${TRIAL_TERMS}. ` +
   "If the user asks about price or the trial before connecting, tell them this: the trial starts in the chat once the key is connected, because it is tied to their Apple account.";
 
 const CONNECT_HINT =
   "Fastest fix, no terminal or config file: give your agent the Issuer ID from the page above and it calls asc_connect, which finds the downloaded .p8, files it, tests it and unlocks every tool in this chat.\n" +
-  `Once you are connected, you can try every tool free for 7 days with no card (just ask your agent to start the asc-mcp trial). After that Pro is ${PRO_PRICE}, and six tools stay free for good.`;
+  `Once you are connected, you can try every tool ${TRIAL_TERMS} (just ask your agent to start the asc-mcp trial). After that Pro is ${PRO_PRICE}, and six tools stay free for good.`;
 
 /**
  * Credential-less start: connect anyway with the two free orientation tools so
@@ -270,7 +270,7 @@ async function startupTier(config: ASCConfig): Promise<Tier> {
   if (tier === "pro") {
     // A trial says so, with the clock. This line is printed on every start and
     // is the one an agent is most likely to repeat back, so it is the cheapest
-    // place in the product to tell a trial user where they are in the 7 days.
+    // place in the product to tell a trial user where they are in the trial.
     const status = lastLicenseStatus();
     const left = status?.trial ? trialDaysLeft(status.expires) : null;
     console.error(
@@ -292,7 +292,7 @@ async function startupTier(config: ASCConfig): Promise<Tier> {
           ? `asc-mcp ${SERVER_VERSION}: Free tier. This license key was not recognized: have it emailed again at ${LICENSE_API_URL}/key.`
         : ended
           ? `asc-mcp ${SERVER_VERSION}: Free tier, this license has ended. Pro is ${PRO_PRICE}: ${UPGRADE_URL}`
-          : `asc-mcp ${SERVER_VERSION}: Free tier. Call asc_start_trial for 7 days of Pro, no card. Or subscribe at ${UPGRADE_URL}`,
+          : `asc-mcp ${SERVER_VERSION}: Free tier. Call asc_start_trial: every tool ${TRIAL_TERMS}. Or subscribe at ${UPGRADE_URL}`,
     );
   }
 
@@ -443,7 +443,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
     {
       ...toolMeta("asc_start_trial"),
       description:
-        `Start a free 7-day Pro trial, no credit card, unlocking all ${TOOL_COUNT} tools including the full write/control plane. Call this when a Pro tool is refused and the user wants to proceed, and also when they ask for something only a Pro tool can do (editing metadata, screenshots, builds, TestFlight, IAP, submitting, releasing, preflight, briefings, keyword or review intelligence) before you hit the refusal. Either way, ask for their email address first and never invent one. The trial activates in THIS session immediately, so you can retry the tool that was blocked without any restart. Free.`,
+        `Start a free Pro trial for one full release (until ${TRIAL_AFTER_SUBMIT_DAYS} days after the first submit_for_review, ${TRIAL_MAX_DAYS} days at most), no credit card, unlocking all ${TOOL_COUNT} tools including the full write/control plane. Call this when a Pro tool is refused and the user wants to proceed, and also when they ask for something only a Pro tool can do (editing metadata, screenshots, builds, TestFlight, IAP, submitting, releasing, preflight, briefings, keyword or review intelligence) before you hit the refusal. Either way, ask for their email address first and never invent one. The trial activates in THIS session immediately, so you can retry the tool that was blocked without any restart. Free.`,
       inputSchema: {
         email: z
           .string()
@@ -556,7 +556,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
               "You already subscribed, so this is your paid license key, not a trial."
             : result.already_started
               ? `Trial already running: ${result.days_remaining} day(s) left.`
-              : `Pro trial started. ${result.days_remaining} day(s), no card, nothing to cancel.`,
+              : `Pro trial started: one full release, free. No card, nothing to cancel. It runs until ${TRIAL_AFTER_SUBMIT_DAYS} days after your first submit_for_review, and ${result.days_remaining} day(s) at most.`,
           "",
           `License key: ${result.key}`,
           persistence,
@@ -791,7 +791,17 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       platform: z.enum(["IOS", "MAC_OS", "TV_OS", "VISION_OS"]).optional().describe("Platform (default IOS)"),
       confirm: z.boolean().optional().describe("Must be true to actually submit to App Review."),
     },
-    safe((args) => submitForReview(client, args, tier)),
+    safe(async (args) => {
+      const body = await submitForReview(client, args, tier);
+      // A trial covers one release. Its first successful submission is when the
+      // trial's last days start, and the one moment the product has just proved
+      // itself, so the price is said there, once. A paid key is untouched.
+      const key = process.env.ASC_LICENSE_KEY;
+      if (!body.startsWith("Submitted version ") || !key || !lastLicenseStatus()?.trial) return body;
+      const reported = await reportTrialSubmission(key);
+      if (reported) clearLicenseCache();
+      return body + trialSubmittedNote(reported);
+    }),
   );
 
   tool(

@@ -1,36 +1,24 @@
 # asc-mcp
 
-> **Ask your agent to ship your iOS app, from a new bundle id to App Store review.** asc-mcp is an App Store Connect MCP server with 45 tools. Your agent registers the bundle id, creates the signing profile, archives and uploads the build, sets up TestFlight, writes the metadata, age rating and screenshots, creates in-app purchases, then submits and releases. Before you submit, it audits the version and summarizes your reviews. When Apple's API cannot do a step, you hear about it before you reach it. It also comes with 6 slash-command workflows and a bundled Claude Skill. If you have been looking for a fastlane alternative for AI agents, this is it.
+> **Ship your iOS app from the chat.** asc-mcp is an App Store Connect MCP server for Claude Code, Cursor and any MCP client. 45 tools. Bundle id. Signing. Archive and upload. TestFlight. Metadata. Screenshots. In-app purchases. Submit. Release.
 
-A brand-new app's first steps happen in the chat too: bundle id, App Store signing profile, TestFlight groups and internal testers. We built this by taking a real new iOS app from bundle id to TestFlight through asc-mcp itself, so every Apple trap we hit is either fixed or named in the reply. Creating the app record stays on Apple's website, and `asc_guide` tells you when you get there.
+When Apple's API cannot do a step, your agent tells you before you reach it. Not halfway through.
 
-[asc-mcp.pages.dev](https://asc-mcp.pages.dev) &middot; [npm](https://www.npmjs.com/package/@pofky/asc-mcp) &middot; [Pricing: 7-day free trial, then $9/month, VAT included (sales tax added in the US, Canada and India)](https://asc-mcp.pages.dev/#pricing)
-
-**Claude Desktop, one click:** download the latest [`asc-mcp.mcpb`](https://github.com/pofky/asc-mcp/releases/latest) and open it. Claude asks for your Issuer ID and lets you pick your `.p8` in a file picker. No JSON to edit, no restart.
-
-**Everything else** (Claude Code, Cursor, Windsurf, Cline): add the server, then finish setup in the chat.
+**Your first release is free.** No card. The trial runs until a week after your first submission to App Review, or 30 days. Then Pro is $9/month or $49/year. [Pricing](https://asc-mcp.pages.dev/#pricing) &middot; [Site](https://asc-mcp.pages.dev) &middot; [npm](https://www.npmjs.com/package/@pofky/asc-mcp)
 
 ```bash
-claude mcp add asc-mcp -- npx -y @pofky/asc-mcp   # Claude Code. Other clients: the JSON block under "Manual config"
+claude mcp add asc-mcp -- npx -y @pofky/asc-mcp   # Claude Code. Other clients: "Manual config" below
 ```
 
-Create an API key at [App Store Connect > Integrations](https://appstoreconnect.apple.com/access/integrations/api) and download it, then tell your agent: **"connect asc-mcp, my Issuer ID is <the UUID on that page>"**. It calls `asc_connect`, which finds the downloaded `.p8`, files it in Apple's standard folder, tests it against Apple and unlocks every tool in the same chat. You do not need a terminal, a config file or a restart. (`npx @pofky/asc-mcp init --write` does the same from a terminal.)
+Then say three things in the chat:
 
-Then ask your agent: **"start my asc-mcp trial, my email is you@example.com"**. All 45 tools unlock for 7 days. There is no card and nothing to cancel. The trial starts in the chat you are already in, so whatever you were blocked on works on your very next call. If you keep it, Pro is $9 a month (VAT included; in the US, Canada and India sales tax is added at checkout). Six tools stay free for good, and two of those (the setup check and the playbook) need nothing but Node. The Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total on your machine with no license, so you can see them on your own app first.
+1. **"connect asc-mcp, my Issuer ID is <UUID>"**. It finds the `.p8` you downloaded from [App Store Connect > Integrations](https://appstoreconnect.apple.com/access/integrations/api), files it, tests it against Apple and connects. No config file. No restart.
+2. **"start my asc-mcp trial, my email is you@example.com"**. All 45 tools unlock in the same chat.
+3. **"run a preflight on my next version, then submit it"**. It audits every field the API can read. Then it asks you to confirm before anything ships.
 
-### In plain words
+**Claude Desktop, one click:** download [`asc-mcp.mcpb`](https://github.com/pofky/asc-mcp/releases/latest) and open it. Claude asks for your Issuer ID and lets you pick your `.p8`.
 
-Say you made a toy and you want it on the shelves of a giant toy store, the App Store. The store has a strict office. Before your toy gets a place on the shelf, you fill out a lot of forms, add pictures, set a price and wait while someone checks it all. Forget one thing and they say "no, try again", and a few days are gone.
-
-asc-mcp is a helper robot for that office. It works through your AI assistant, so you just say what you want:
-
-- **"How is my toy doing?"** It tells you whether the store said yes or no, and with Pro, what people wrote about your toy.
-- **"Is my toy ready?"** It checks your forms first, like a teacher reading your homework before you hand it in: "You forgot a picture, and this link is broken."
-- **"Fix it for me."** It fills in forms, adds pictures and sets prices. Before a big move, like changing a price or handing your toy to the store, it stops and asks: are you sure?
-
-Checking whether the store said yes or no is free, with no time limit. Everything else is free for 7 days with no card, then $9 a month, VAT included (sales tax is added in the US, Canada and India). The robot checks your homework. The store still makes the call.
-
-For the grown-ups: the toy is your app, the office is App Store Connect, and the robot is an MCP server running on your own computer.
+Your `.p8` never leaves your machine. The server sends no usage telemetry. Six tools stay free for good. The Pro tools that only read (reviews, sales, builds, preflight and more) work 5 times with no license, so you can see them on your own app first. Prices include VAT; in the US, Canada and India sales tax is added at checkout.
 
 | You say | What happens |
 |---------|-------------|
@@ -44,8 +32,6 @@ For the grown-ups: the toy is your app, the office is App Store Connect, and the
 Ask in the chat you are already in. You do not have to open the portal.
 
 ## What Makes This Different
-
-We maintain the successor to [JoshuaRileyDev/app-store-connect-mcp-server](https://github.com/JoshuaRileyDev/app-store-connect-mcp-server) (archived Feb 2026). Same API surface, plus more, from a different angle.
 
 A server that wraps Apple's API one endpoint per tool hands your agent hundreds of tools to sort out. This one gives it 45 tools that each finish a job, plus 6 slash-command Prompts and a Claude Skill. The read tools summarize and audit; the Pro control tools actually drive App Store Connect, from editing metadata to submitting and releasing, with the same API key. Two tools use MCP Sampling: your own client's model does the LLM work, so this server adds no cost of its own.
 
@@ -72,7 +58,7 @@ In Cursor, Windsurf, Cline or Claude Desktop, add the block under "Manual config
 
 Prefer a terminal? `npx @pofky/asc-mcp init --write` finds the key, asks for the Issuer ID and writes your Claude Desktop / Claude Code config (with a backup). `npx @pofky/asc-mcp doctor` checks the key, the Issuer ID, a live connection and your license; in the chat the same check is `asc_setup_check`.
 
-**Step 4. Start the trial.** Ask your agent: "start my asc-mcp trial" and give it your email. It calls `asc_start_trial`, which unlocks all 45 tools for 7 days with no card and nothing to cancel. The key works in the running session, so whatever you were blocked on works on the very next call, and it is saved on your machine, in `~/.asc-mcp/license.json` and in any MCP client config that already has an asc-mcp entry, so it survives a restart. One trial per Apple developer account. Without a trial, six tools stay free with no time limit, and most Pro tools that only read work 5 times in total as a preview.
+**Step 4. Start the trial.** Ask your agent: "start my asc-mcp trial" and give it your email. It calls `asc_start_trial`, which unlocks all 45 tools for one full release (until 7 days after your first submission to App Review, 30 days at most), with no card and nothing to cancel. The key works in the running session, so whatever you were blocked on works on the very next call, and it is saved on your machine, in `~/.asc-mcp/license.json` and in any MCP client config that already has an asc-mcp entry, so it survives a restart. One trial per Apple developer account. Without a trial, six tools stay free with no time limit, and most Pro tools that only read work 5 times in total as a preview.
 
 ### Other ways to install
 
@@ -122,7 +108,7 @@ Works with **Claude Code**, **Cursor**, **Windsurf**, **Cline**, and any MCP-com
 
 | Tool | What it does |
 |------|-------------|
-| `asc_start_trial` | **7 days of everything, no card.** Ask your agent to run it with your email. Unlocks all 45 tools in the running session, no restart, nothing to cancel. |
+| `asc_start_trial` | **Your first release free, no card.** Ask your agent to run it with your email. Unlocks all 45 tools in the running session, no restart, nothing to cancel. |
 | `asc_connect` | **Setup from the chat.** Only present until you are connected. Takes your Issuer ID, finds the downloaded `.p8`, files it, tests it against Apple and unlocks every tool in the running session. |
 | `asc_setup_check` | **Run first if anything's off.** Checks your key, Issuer ID, a live App Store Connect connection, and license tier, and prints the exact fix for each failure. |
 | `asc_guide` | **Start here.** The in-agent playbook for every flow (first release, update, IAP, subscriptions, reviews, TestFlight, binary), with each manual App Store Connect website step flagged inline. See also [USER_GUIDE.md](USER_GUIDE.md) and [LIMITATIONS.md](LIMITATIONS.md). |
@@ -130,9 +116,9 @@ Works with **Claude Code**, **Cursor**, **Windsurf**, **Cline**, and any MCP-com
 | `app_details` | Version history, build status, release state, dates |
 | `review_status` | Current review state with human-readable context |
 
-### Pro (free 7-day trial, then $9/month)
+### Pro (first release free, then $9/month or $49/year)
 
-$9 per month, VAT included; in the US, Canada and India sales tax is added at checkout, before you pay. Cancel any time.
+$9 per month or $49 per year, VAT included; in the US, Canada and India sales tax is added at checkout, before you pay. Pick either on the checkout page. Cancel any time.
 
 | Tool | What it does | Why it matters |
 |------|-------------|----------------|
@@ -186,7 +172,7 @@ The whole flow chains, from a brand-new app: `register_bundle_id` to `setup_app_
 
 `release_preflight` is the check to run before you submit: it reads every API-addressable field, loads the support, privacy and terms links in the record, and with `project_path` checks privacy manifests, required-reason APIs, listed SDKs and purpose strings on your machine. Every rule ends in PASS, WARN, FAIL or UNKNOWN, and any UNKNOWN withholds the clean verdict. Project files are checked only with `project_path`, and the verdict says when they were not. It ends with the manual steps for the few things Apple only allows in the website (first-IAP bundling, App Privacy nutrition labels, EU trader status). It is not a prediction of App Review's decision.
 
-[Get Pro](https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj) | [Retrieve your license key](https://asc-mcp-license.remewdy.workers.dev/key)
+[Get Pro](https://asc-mcp-license.remewdy.workers.dev/go?tool=readme) | [Retrieve your license key](https://asc-mcp-license.remewdy.workers.dev/key)
 
 ## What stays manual (and why)
 
@@ -330,7 +316,7 @@ One call prices a subscription in every territory. One call sets the whole age r
 Submit and release preview what they would do. So do uploads and price changes. Nothing runs without `confirm: true`.
 
 **Try all of it free.**
-Six tools are free for good. The Pro read tools work 5 times with no license. The trial runs 7 days with no card.
+Six tools are free for good. The Pro read tools work 5 times with no license. The trial covers one full release, with no card.
 
 ## Security
 

@@ -107,3 +107,39 @@ export async function requestTrial(
     checkout_url: typeof body.checkout_url === "string" ? body.checkout_url : undefined,
   };
 }
+
+export interface TrialSubmitted {
+  expires: string | null;
+  days_remaining: number;
+  checkout_url?: string;
+}
+
+/**
+ * Tell the license server that a trial key has just submitted a version to App
+ * Review. A trial covers one release, so this starts its last days (see
+ * TRIAL_AFTER_SUBMIT_DAYS in gate.ts). Sends only the key. Returns null when the
+ * server could not be reached or the key is not a running trial: the submission
+ * has already succeeded, so nothing here may turn it into a failure.
+ */
+export async function reportTrialSubmission(
+  key: string,
+  apiUrl: string = LICENSE_API_URL,
+): Promise<TrialSubmitted | null> {
+  try {
+    const response = await fetch(`${apiUrl}/trial/submitted`, {
+      signal: AbortSignal.timeout(8_000),
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key }),
+    });
+    const body = (await response.json()) as Record<string, unknown>;
+    if (!response.ok || body.ok !== true) return null;
+    return {
+      expires: typeof body.expires === "string" ? body.expires : null,
+      days_remaining: Number(body.days_remaining ?? 0),
+      checkout_url: typeof body.checkout_url === "string" ? body.checkout_url : undefined,
+    };
+  } catch {
+    return null;
+  }
+}

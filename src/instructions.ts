@@ -7,6 +7,7 @@
  */
 
 import { TOOL_COUNT } from "./tool-meta.js";
+import { TRIAL_TERMS } from "./gate.js";
 
 /** The tools every tier keeps. Named once so the Pro count below cannot drift from TOOL_COUNT. */
 const FREE_TOOLS = ["asc_setup_check", "asc_guide", "asc_start_trial", "list_apps", "app_details", "review_status"];
@@ -48,7 +49,7 @@ export const FREE_TIER_INSTRUCTIONS =
   "states. The preview is not offered once a trial or subscription has ended on this machine. " +
   "Everything that writes to App Store Connect (metadata, screenshots, builds, TestFlight, in-app " +
   "purchases, submit, release), and triage_reviews, draft_review_response and wait_for_build, are " +
-  `not part of the preview. \`asc_start_trial\` unlocks all ${TOOL_COUNT} tools for 7 days with no credit card, ` +
+  `not part of the preview. \`asc_start_trial\` unlocks all ${TOOL_COUNT} tools ${TRIAL_TERMS}, ` +
   "and it takes effect in the running session, so a refused call can simply be retried. When a " +
   "call is refused, tell the user the price and that the trial exists, and offer to start it; you " +
   "need their email address and must never invent one. Mention the price or the trial once per " +

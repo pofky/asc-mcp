@@ -18,8 +18,8 @@ const FREE = BASE_INSTRUCTIONS + FREE_TIER_INSTRUCTIONS;
 describe("server instructions", () => {
   it("tells a free user the trial exists, and that it needs no card", () => {
     expect(FREE).toContain("asc_start_trial");
-    expect(FREE).toContain("7 days");
-    expect(FREE).toContain("no credit card");
+    expect(FREE).toContain("free for one full release");
+    expect(FREE).toContain("no card");
   });
 
   it("names the free tools, so the model does not apologise for ones that work", () => {

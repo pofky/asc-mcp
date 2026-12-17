@@ -36,7 +36,7 @@
     "asc_license_key": {
       "type": "string",
       "title": "License key (optional)",
-      "description": "Leave empty for the free tier. A free 7-day trial is available by asking Claude, and needs your email address.",
+      "description": "Leave empty for the free tier. A free trial for one full release is available by asking Claude, and needs your email address.",
       "sensitive": true
     }
   },

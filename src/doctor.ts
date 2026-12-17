@@ -14,7 +14,7 @@ import { validateLicense, lastLicenseStatus, LICENSE_API_URL } from "./license.j
 import { discoverPrivateKey, keyIdFromPath } from "./setup.js";
 import { currentAscOutage, outageLine } from "./apple-status.js";
 import { ISSUES_URL } from "./errors.js";
-import { PRO_PRICE, UPGRADE_URL } from "./gate.js";
+import { PRO_PRICE, TRIAL_TERMS, UPGRADE_URL } from "./gate.js";
 
 export type CheckStatus = "ok" | "warn" | "fail";
 
@@ -200,11 +200,11 @@ export async function runDoctor(): Promise<DoctorReport> {
       status: "warn",
       detail: "Free tier: the read tools (list_apps, app_details, review_status) work. The write, control and intelligence tools need Pro; most of the ones that only read work 5 times in total on this machine as a free preview.",
       fix: credentialsPresent
-        ? "Run `asc_start_trial` for 7 days of everything, no card. It unlocks write/control " +
+        ? `Run \`asc_start_trial\`: every tool ${TRIAL_TERMS}. It unlocks write/control ` +
           "(metadata, screenshots, builds, submit, IAP/subs) in this session, no restart. " +
           "Or subscribe at " + UPGRADE_URL + " and set ASC_LICENSE_KEY."
         : "Fix the credential problems above first. Once the account is connected, " +
-          "`asc_start_trial` gives 7 days of everything, no card.",
+          `\`asc_start_trial\` unlocks every tool ${TRIAL_TERMS}.`,
     });
   } else {
     const tier = await validateLicense(licenseKey);
@@ -243,8 +243,8 @@ export async function runDoctor(): Promise<DoctorReport> {
       const reason = lastLicenseStatus()?.reason;
       const ended: Record<string, { detail: string; fix: string }> = {
         trial_expired: {
-          detail: "Your 7-day trial has ended, so the write, control and intelligence tools are locked.",
-          fix: `Pro is ${PRO_PRICE}, cancel any time: ${UPGRADE_URL}. Already subscribed? Run \`asc_start_trial\` with the same email and your paid key is emailed to you.`,
+          detail: "Your free trial has ended, so the write, control and intelligence tools are locked.",
+          fix: `Pro is ${PRO_PRICE}, cancel any time: ${UPGRADE_URL}. Already subscribed? Your paid key was emailed to you, and ${LICENSE_API_URL}/key sends it again.`,
         },
         canceled: {
           detail: "This subscription was cancelled and the paid period has ended.",

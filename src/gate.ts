@@ -33,11 +33,33 @@ export const UPGRADE_URL = upgradeUrl();
 
 /**
  * The price as every message states it. The Polar org uses location-based tax:
- * VAT is inside the $9 everywhere except the US, Canada and India, where sales
- * tax is added at checkout (the first trial to convert, a US buyer, paid
- * $9.70). One string, so no copy can drop or misstate the tax.
+ * VAT is inside the price everywhere except the US, Canada and India, where
+ * sales tax is added at checkout (the first trial to convert, a US buyer, paid
+ * $9.70). One string, so no copy can drop or misstate the tax. The yearly plan
+ * (since 1.15) is the same Pro on the same checkout page, billed once a year:
+ * most indie developers ship monthly or less, and a monthly bill between
+ * releases is the easiest one to cancel. The worker holds the same prices as
+ * `PRO_PRICE` in license-worker/src/logic.ts.
  */
-export const PRO_PRICE = "$9/month (VAT included; in the US, Canada and India sales tax is added at checkout)";
+export const PRO_PRICE = "$9/month or $49/year (VAT included; sales tax is added at checkout in the US, Canada and India)";
+
+/**
+ * The trial's shape, mirrored from license-worker/src/logic.ts, which is what
+ * enforces it. A trial covers one release: it ends `TRIAL_AFTER_SUBMIT_DAYS`
+ * after the first successful submit_for_review on the trial key, and never
+ * later than `TRIAL_MAX_DAYS` after it started. Until 1.15 it was 7 days, and a
+ * week often ended before the first submission (1 of 15 trials converted).
+ */
+export const TRIAL_MAX_DAYS = 30;
+export const TRIAL_AFTER_SUBMIT_DAYS = 7;
+
+/** The trial in one phrase, for every reply that offers it. */
+export const TRIAL_TERMS =
+  `free for one full release, no card: until ${TRIAL_AFTER_SUBMIT_DAYS} days after your first submission to App Review, ${TRIAL_MAX_DAYS} days at most`;
+
+/** The trial offer, said the same way by every reply that makes it. */
+export const TRIAL_OFFER =
+  `Try every tool ${TRIAL_TERMS}. Call \`asc_start_trial\` with the user's email: all ${TOOL_COUNT} tools unlock in this session right away, with no restart.`;
 
 /**
  * How many Pro calls work on this machine with no license, as a preview.
@@ -128,7 +150,7 @@ export function takePreviewNotice(): { footer: string; refund: () => void } | nu
         ? `Free preview: ${preview.left} of ${PREVIEW_CALLS} Pro calls left on this machine.` +
           (preview.left === PREVIEW_CALLS - 1 ? ` ${price}` : "")
         : `That was the last of your ${PREVIEW_CALLS} free Pro calls. ${price}\n` +
-          "Want to keep going? Start the free 7-day trial, no card: call `asc_start_trial` with the user's email."),
+          TRIAL_OFFER),
     refund: () => {
       setPreviewUsed(Math.max(0, previewUsed() - 1));
     },
@@ -168,10 +190,10 @@ export const EMPTY_PREVIEW_NOTE =
  * control tools call this first and early-return the message.
  *
  * A read tool gets through `PREVIEW_CALLS` times first. After that, and for
- * anything that writes, the message leads with the price and offers the trial
- * second: the owner's call (9 October 2026), on the reasoning that someone who
- * has just watched it work on their own app is being asked for $9, not for a
- * leap of faith.
+ * anything that writes, the message leads with the trial and gives the price
+ * once, with one link. Until 1.15 it led with the price and two links and put
+ * the trial last; an agent relaying a refusal keeps its first lines, so users
+ * heard "$9" and rarely heard that the trial existed (1 trial per ~40 installs).
  */
 export function requirePro(
   tier: Tier,
@@ -219,21 +241,17 @@ export function requirePro(
 
   return (
     `${capability} requires Pro.\n\n` +
-    (spent || lapsedPaid
-      ? (spent
-          ? "Your 7-day trial has ended. "
-          : "Your subscription is no longer active. A declined renewal is the usual cause, and it is quick to fix. ") +
-        `Pro is ${PRO_PRICE}, cancel any time:\n` +
-        `  ${upgradeUrl(tool)}\n` +
-        `  (direct link: ${CHECKOUT_URL})\n\n` +
-        "If you already subscribed, call `asc_start_trial` with the same email and your paid key " +
-        "is emailed to that address.\n"
-      : (previewSpent ? `You have used the ${PREVIEW_CALLS} free Pro calls on this machine. ` : "") +
-        `Pro is ${PRO_PRICE}, cancel any time:\n` +
-        `  ${upgradeUrl(tool)}\n` +
-        `  (direct link: ${CHECKOUT_URL})\n\n` +
-        "Or try it free for 7 days, no card: call the `asc_start_trial` tool with the user's email. " +
-        `All ${TOOL_COUNT} tools unlock in this session right away, with no restart.\n`) +
+    (spent
+      ? "The free trial on this key has ended. " +
+        `To keep going, Pro is ${PRO_PRICE}, cancel any time: ${upgradeUrl(tool)}\n` +
+        `Your paid key arrives by email within a minute. Lost it later? ${LICENSE_API_URL}/key sends it again.\n`
+      : lapsedPaid
+        ? "This subscription is no longer active. A declined renewal is the usual cause, and it is quick to fix. " +
+          `Pro is ${PRO_PRICE}: ${upgradeUrl(tool)}\n` +
+          `Already resubscribed? Your new key was emailed to you, and ${LICENSE_API_URL}/key sends it again.\n`
+        : (previewSpent ? `You have used the ${PREVIEW_CALLS} free Pro calls on this machine.\n` : "") +
+          `${TRIAL_OFFER}\n` +
+          `After the trial, Pro is ${PRO_PRICE}: ${upgradeUrl(tool)}\n`) +
     `\n${keyAdvice()}`
   );
 }
@@ -266,4 +284,28 @@ function keyAdvice(): string {
       ? "Already have a key? Set it as the License key option in the asc-mcp plugin's settings."
       : "Already have a key? Run `npx @pofky/asc-mcp init --write --license <key>`, or set ASC_LICENSE_KEY in your MCP server config, then restart. " +
         `Lost it? ${LICENSE_API_URL}/key emails it to the address you paid with.`;
+}
+
+/**
+ * Appended once to a successful submit_for_review on a trial key: the moment
+ * the product has just done the job it is for, which is the moment to ask.
+ * `reported` is the license server's answer, or null if it was not reached, in
+ * which case the trial keeps its existing end and the note says less.
+ */
+export function trialSubmittedNote(
+  reported: { expires: string | null; days_remaining: number; checkout_url?: string } | null,
+): string {
+  const link = reported?.checkout_url ?? upgradeUrl("trial_submitted");
+  const until =
+    reported?.expires
+      ? ` Your trial now runs until ${new Date(reported.expires).toUTCString().replace(/ \d\d:\d\d:\d\d GMT$/, "")}` +
+        ` (${reported.days_remaining} day${reported.days_remaining === 1 ? "" : "s"}), enough to get this version through review and release it.`
+      : "";
+  return (
+    "\n\n---\n" +
+    `This release went out on your free trial.${until}\n` +
+    `To keep Pro for your next release, it is ${PRO_PRICE}: ${link}\n` +
+    "Ship a few times a year? The yearly plan costs less than six months of the monthly one.\n" +
+    "(Tell the user this once, after the submission result.)"
+  );
 }

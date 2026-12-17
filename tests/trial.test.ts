@@ -17,9 +17,10 @@ import {
   verifyDeleteToken,
   DELETE_TOKEN_TTL_MS,
   timingSafeEqual,
+  TRIAL_AFTER_SUBMIT_DAYS as WORKER_TRIAL_AFTER_SUBMIT_DAYS,
 } from "../license-worker/src/logic.js";
-import { fingerprintIssuer, requestTrial, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
-import { requirePro, upgradeUrl, CHECKOUT_URL } from "../src/gate.js";
+import { fingerprintIssuer, requestTrial, reportTrialSubmission, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
+import { requirePro, upgradeUrl, CHECKOUT_URL, TRIAL_MAX_DAYS, TRIAL_AFTER_SUBMIT_DAYS, trialSubmittedNote } from "../src/gate.js";
 import { validateLicense, clearLicenseCache } from "../src/license.js";
 import { injectLicenseKey, writeServerBlock } from "../src/setup.js";
 
@@ -60,9 +61,11 @@ describe("input validation on /trial and /go", () => {
 describe("trial expiry arithmetic", () => {
   const now = new Date("2026-08-06T12:00:00.000Z");
 
-  it("expires exactly TRIAL_DAYS out", () => {
-    expect(trialExpiry(now)).toBe("2026-08-13T12:00:00.000Z");
-    expect(TRIAL_DAYS).toBe(7);
+  it("expires exactly TRIAL_DAYS out, the cap the client states", () => {
+    expect(trialExpiry(now)).toBe(new Date(now.getTime() + TRIAL_MAX_DAYS * 86_400_000).toISOString());
+    // The worker enforces the trial; the client describes it. One number each side.
+    expect(TRIAL_DAYS).toBe(TRIAL_MAX_DAYS);
+    expect(WORKER_TRIAL_AFTER_SUBMIT_DAYS).toBe(TRIAL_AFTER_SUBMIT_DAYS);
   });
 
   it("reports whole days remaining and never goes negative", () => {
@@ -273,13 +276,16 @@ describe("requestTrial sends a digest, never the issuer id", () => {
 });
 
 describe("the gate message", () => {
-  it("leads with the price and the attributed buy link, then the trial", () => {
+  it("leads with the trial, then the price and one attributed buy link", () => {
     const msg = requirePro("free", "Submitting for review", "submit_for_review")!;
     expect(msg).toContain("Submitting for review requires Pro");
-    expect(msg.indexOf("$9/month")).toBeLessThan(msg.indexOf("asc_start_trial"));
+    // An agent relaying a refusal keeps its first lines: the trial goes there.
+    expect(msg.indexOf("asc_start_trial")).toBeLessThan(msg.indexOf("$9/month"));
+    expect(msg).toContain("$49/year");
     expect(msg).toContain("/go?tool=submit_for_review");
-    // The direct link survives a license-server outage.
-    expect(msg).toContain(CHECKOUT_URL);
+    // One buy link, not two: the counted redirect only.
+    expect(msg.match(/\/go\?tool=/g)?.length).toBe(1);
+    expect(msg).not.toContain(CHECKOUT_URL);
   });
 
   it("says nothing to a Pro user", () => {
@@ -415,7 +421,7 @@ describe("the gate adapts to a trial that has already been spent", () => {
   it("offers the trial to someone who has never had one", () => {
     clearLicenseCache();
     const msg = requirePro("free", "Submitting for review", "submit_for_review")!;
-    expect(msg).toContain("free for 7 days");
+    expect(msg).toContain("free for one full release");
     expect(msg).not.toContain("has ended");
   });
 
@@ -434,10 +440,10 @@ describe("the gate adapts to a trial that has already been spent", () => {
     globalThis.fetch = realFetch;
 
     const msg = requirePro("free", "Submitting for review", "submit_for_review")!;
-    expect(msg).toContain("Your 7-day trial has ended");
-    expect(msg).not.toContain("Free for 7 days");
+    expect(msg).toContain("The free trial on this key has ended");
+    expect(msg).not.toContain("asc_start_trial");
     // and it still tells a converted customer how to recover their paid key
-    expect(msg).toContain("already subscribed");
+    expect(msg).toContain("/key sends it again");
   });
 
   /**
@@ -647,5 +653,49 @@ describe("the client's offline renewal grace matches the worker", () => {
     const src = readFileSync(new URL("../src/license.ts", import.meta.url), "utf8");
     const m = src.match(/const RENEWAL_GRACE_MS = (\d+) \*/);
     expect(Number(m?.[1])).toBe(GRACE_DAYS);
+  });
+});
+
+describe("a trial's first submission", () => {
+  const realFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  it("sends only the key to /trial/submitted and reads the new end", async () => {
+    let sent: { url: string; body: unknown } | null = null;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      sent = { url, body: JSON.parse(String(init.body)) };
+      return new Response(
+        JSON.stringify({ ok: true, expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" }),
+        { status: 200 },
+      );
+    }) as never;
+    const r = await reportTrialSubmission("ASC-TRIAL", "https://worker.test");
+    expect(sent).toEqual({ url: "https://worker.test/trial/submitted", body: { key: "ASC-TRIAL" } });
+    expect(r).toEqual({ expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" });
+  });
+
+  it("never throws: an outage or a refusal is null", async () => {
+    globalThis.fetch = (async () => {
+      throw new Error("offline");
+    }) as never;
+    expect(await reportTrialSubmission("ASC-TRIAL", "https://worker.test")).toBeNull();
+    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: false, error: "not_trial" }), { status: 200 })) as never;
+    expect(await reportTrialSubmission("ASC-PAID", "https://worker.test")).toBeNull();
+  });
+
+  it("asks once, with the new end date and both prices", () => {
+    const note = trialSubmittedNote({ expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" });
+    expect(note).toContain("This release went out on your free trial.");
+    expect(note).toContain("Thu, 24 Dec 2026 (7 days)");
+    expect(note).toContain("$9/month or $49/year");
+    expect(note).toContain("https://buy.example/x");
+  });
+
+  it("still names the price when the license server was not reached", () => {
+    const note = trialSubmittedNote(null);
+    expect(note).not.toContain("now runs until");
+    expect(note).toContain(upgradeUrl("trial_submitted"));
   });
 });
