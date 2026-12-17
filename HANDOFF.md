@@ -1,8 +1,18 @@
 # Handoff: appstore-connect-mcp
 
-Updated 2026-12-09. Branch `master`.
+Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce4459b`), not merged, nothing deployed.
 
 ## Where things stand
+
+**17-18 Dec: 1.15.0 built and tested, waiting on one operator command.** Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted on a 7-day clock, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`, operator approved in chat 17 Dec.
+
+- **Built (branch):** trial covers one release (until 7 days after first successful `submit_for_review`, 30 days max; worker `POST /trial/submitted`, migration 0005); paywall leads with the trial, one counted link; post-submission note with both prices; $49/year plan copy; lapsed payers sent to `/key`; README opening rewritten; site hero, "Three things to ask", pricing card, comparison re-read 17 Dec with a telemetry column; privacy discloses Brevo tracking (C-2), new field, auto-renewal; FLOWS F4/F7.
+- **Verified:** client 789/789, worker 152/152 on the final tree, tsc clean; flow_verify PASS (local site, 375/320/1280, links, console); legal review findings all applied; correctness review found the same-session trial never reported its submission, fixed and tested.
+- **Not done, blocked:** the prod guard refuses agent writes to the live Polar API, so the yearly product does not exist yet. **Ship = the one line in `launch/ship-1.15.0.txt`** (merge, push, `launch/polar-yearly-plan.sh`, D1 migration 0005, worker deploy, terms check, `npm run release -- 1.15.0`, which stops for the npm 2FA link). Then by hand: tag push, `gh release` with the .mcpb, `wrangler pages deploy site --project-name asc-mcp --branch master`, IndexNow, Glama sync. The site and README name $49/year, so they ship only after the Polar script.
+- **Brevo open/click tracking still on.** Disclosed now; turning it off is a Brevo dashboard setting (Transactional, Settings, Tracking).
+- **Read on 2027-03-17:** trials, `trial_submitted` intents, yearly vs monthly orders. Fewer than 2 new paid customers by then: maintenance mode (PRD 0010 section 4).
+
+## Earlier: 9 Dec
 
 **9 Dec, evening: Show HN posted** from the operator's HN account: https://news.ycombinator.com/item?id=50828821 with the first comment from `launch/show-hn-comment.txt`. Reply to comments in the first hours. Indie Hackers refuses new posts from this account until it has comments (or IH+, paid): post `launch/ih-*.txt` once it opens. Reddit is blocked for the Chrome extension: `launch/reddit-ios-*.txt` is for the operator to paste.
 
