@@ -13,6 +13,17 @@ gh api repos/erayendes/app-store-connect-mcp --jq '{desc:.description,license:.l
 gh api repos/zelentsov-dev/asc-mcp --jq '{desc:.description,license:.license.spdx_id,stars:.stargazers_count,pushed:.pushed_at}'
 ```
 
+## Verified 2026-12-17 (each project's own README and GitHub metadata)
+
+| Who | What it is | Price | Tools | Usage telemetry | Stars | npm last week |
+|---|---|---|---|---|---|---|
+| Heimdall, `erayendes/app-store-connect-mcp` | MCP server generated from Apple's OpenAPI spec, 14 profiles, macros, confirm-before-write, read-only mode | Free, MIT | 786 | On by default to Google Analytics, opt-out `HEIMDALL_TELEMETRY=0` | 76 | 2,000 |
+| asc CLI, `rorkai/App-Store-Connect-CLI` | CLI with Claude Code skills; builds upload, xcode archive/export | Free, MIT | n/a, not an MCP server | Command-level telemetry on by default, opt-out | 8,670 | n/a |
+| `zelentsov-dev/asc-mcp` | MCP server across worker groups, Xcode Cloud | Free, MIT | 502 | Not stated in README | 95 | not on npm |
+| asc-mcp (this project) | 45 job-shaped tools incl. Xcode archive and upload, preflight, limits record | $9/month or $49/year, first release free | 45 | None (licence check, trial start, trial submission only) | 3 | ~178 on latest |
+
+Heimdall needs Node 20.19+; we run on Node 18. Heimdall ships `docs/PITFALLS_en.md`, so "we know what Apple refuses" is no longer ours alone on paper.
+
 ## Verified 2026-09-07
 
 | Who | What it is | Price | Tools | Stars | Last push |
