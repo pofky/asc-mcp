@@ -19,3 +19,5 @@
 - [x] **2026-10-31** `subscription.revoked` arriving before `subscription.created` is lost (`license-worker/src/index.ts`), leaving the row active. And `created` with status `incomplete` mails a key before payment, which is deliberate in `logic.ts`, recheck against Polar's event order.
 - [x] **2026-10-31** HEAD on `/go` and `/b` is counted as a human click or view: `fetch` rebuilds HEAD as GET before `classifyGoVisit`, so its HEAD rule is dead code.
 - [x] **2026-10-31** Small tool edges: `list_apps limit:0` says no apps; `daily_briefing days:0` becomes 3; `wait_for_build max_wait_seconds:-1` reports a -1s timeout; `competitor_snapshot` shows unrelated apps as matching a nonsense term; `asc_guide` bad topic is a raw MCP error; free-tier instructions may still offer a trial to a lapsed key.
+
+- [ ] **2026-12-14** OPERATOR REVIEW, do not auto-fix: C-2 privacy patch is not applied. Branch autopilot/2026-12-14-1650-privacy-email-tracking-patch, report .autopilot/reports/2026-12-14-1712-privacy-email-tracking-patch.md. Also turn off Brevo open/click tracking.

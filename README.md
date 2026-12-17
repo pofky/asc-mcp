@@ -18,7 +18,9 @@ Then say three things in the chat:
 
 **Claude Desktop, one click:** download [`asc-mcp.mcpb`](https://github.com/pofky/asc-mcp/releases/latest) and open it. Claude asks for your Issuer ID and lets you pick your `.p8`.
 
-Your `.p8` never leaves your machine. The server sends no usage telemetry. Six tools stay free for good. The Pro tools that only read (reviews, sales, builds, preflight and more) work 5 times with no license, so you can see them on your own app first. Prices include VAT; in the US, Canada and India sales tax is added at checkout.
+Your `.p8` never leaves your machine. The server sends no usage telemetry. Six tools stay free for good. Pro read tools work 5 times with no license. Try reviews and preflight on your own app first.
+
+Prices include VAT. Sales tax is added at checkout in the US, Canada and India.
 
 | You say | What happens |
 |---------|-------------|
