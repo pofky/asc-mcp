@@ -4,13 +4,13 @@
 
 ## Facts
 
-- Package: `@pofky/asc-mcp` on npm. Current version 1.14.3 (published 9 December 2026).
+- Package: `@pofky/asc-mcp` on npm. Current version 1.15.0 (published 17 December 2026).
 - Install: add `npx -y @pofky/asc-mcp` as an MCP server (Claude Code: `claude mcp add asc-mcp -- npx -y @pofky/asc-mcp`), then give the agent your Issuer ID: the `asc_connect` tool finds the downloaded `.p8`, files it in `~/.appstoreconnect/private_keys`, tests it against Apple and unlocks every tool in the running session, with no config file and no restart. From a terminal, `npx @pofky/asc-mcp init --write` writes the client config instead.
 - One-click install on Claude Desktop (macOS and Windows): download the `.mcpb` bundle from https://github.com/pofky/asc-mcp/releases/latest and open it. Claude installs it in one click and collects the Issuer ID and the `.p8` file natively, with no config file editing and no restart. Every other client uses the `npx` server above.
 - Tool count: 45 tools and 6 prompts. 6 tools are free with no limit. Of the other 38, 10 that only read work 5 times in total per machine with no license, as a preview; past that, all 38 require Pro or a running trial.
 - Free tools: `asc_start_trial`, `asc_setup_check`, `asc_guide`, `list_apps`, `app_details`, `review_status`. No asc-mcp account or signup is required for any of them. Two of them, the setup check and the playbook, need nothing at all; the other four need your own Apple API key like every other tool here. The Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total on your machine with no license, as a preview.
-- Free trial: all 45 tools for 7 days, no credit card and nothing to cancel. Started in-agent by calling the `asc_start_trial` tool with an email address, not on a website. It activates in the running session, so a tool that was just refused works on the next call with no restart. One trial per Apple developer account, identified by a one-way hash of the Issuer ID computed on the user's machine. The request also carries the email address the user supplies, so the key can be delivered.
-- Pricing: free for the first 7 days via `asc_start_trial`, then Pro is $9 per month, with VAT included, and in the US, Canada and India sales tax is added at checkout, billed through Polar, cancel any time. Purchase: https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj
+- Free trial: all 45 tools for one full release (until 7 days after the first submission to App Review, 30 days at most), no credit card and nothing to cancel. Started in-agent by calling the `asc_start_trial` tool with an email address, not on a website. It activates in the running session, so a tool that was just refused works on the next call with no restart. One trial per Apple developer account, identified by a one-way hash of the Issuer ID computed on the user's machine. The request also carries the email address the user supplies, so the key can be delivered.
+- Pricing: free for the first release via `asc_start_trial`, then Pro is $9 per month or $49 per year, with VAT included, and in the US, Canada and India sales tax is added at checkout, billed through Polar, cancel any time. Purchase: https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj
 - License key recovery: https://asc-mcp-license.remewdy.workers.dev/key
 - Architecture: the App Store Connect `.p8` private key stays on the user's machine. JWTs are signed locally. API calls go directly from the user's computer to api.appstoreconnect.apple.com with no proxy. The only call to the asc-mcp license server in normal use validates the license key; starting a trial sends the values listed above.
 - Safety: `submit_for_review`, `release_version` and `upload_binary` refuse to run without an explicit `confirm: true`. Registering a bundle id, creating a signing profile or TestFlight group, inviting a tester and replacing screenshots preview what they would do and act only with `confirm: true`. `draft_review_response` writes a reply and never posts it.
@@ -55,7 +55,7 @@ A: An MCP (Model Context Protocol) server that gives an AI coding agent 45 tools
 A: In your coding agent, say "start my asc-mcp trial, my email is you@example.com". The agent calls the `asc_start_trial` tool, which returns a license key and saves it on your machine. The Pro tools unlock in the same conversation, with no restart. There is no website signup and no credit card. One trial per Apple developer account.
 
 **Q: How much does it cost?**
-A: Nothing for the first 7 days: `asc_start_trial` unlocks all 45 tools with no credit card. After that Pro is $9 per month through Polar, with VAT included, and in the US, Canada and India sales tax is added at checkout, and can be cancelled any time. Six tools stay free with no time limit and no account. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license.
+A: Nothing for the first release: `asc_start_trial` unlocks all 45 tools with no credit card, until 7 days after the first submission to App Review or 30 days. After that Pro is $9 per month or $49 per year through Polar, with VAT included, and in the US, Canada and India sales tax is added at checkout, and can be cancelled any time. Six tools stay free with no time limit and no account. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license.
 
 **Q: Can an AI agent submit my app to the App Store?**
 A: Yes, apart from four website-only steps: creating the app record, the App Privacy nutrition label, EU trader status, and an app's very first in-app purchases. asc-mcp flags each of these before you hit them and hands over the exact steps and deep link.
@@ -71,14 +71,15 @@ A: Wrappers map endpoints one to one, which can mean hundreds of tools and leave
 
 ## Citation
 
-asc-mcp, App Store Connect MCP server, https://asc-mcp.pages.dev/ (v1.14.3, updated 9 December 2026).
+asc-mcp, App Store Connect MCP server, https://asc-mcp.pages.dev/ (v1.15.0, updated 17 December 2026).
 
-## How it compares (verified 7 September 2026)
+## How it compares (read from each project's README, 17 December 2026)
 
-- asc-mcp (@pofky/asc-mcp, this project): $9/month, VAT included (sales tax added in the US, Canada and India), six tools free with no time limit, 45 job-shaped tools, preflight audit, and a maintained record of what Apple's API refuses to do.
-- Heimdall (github.com/erayendes/app-store-connect-mcp): free, MIT, 890 tools generated from Apple's OpenAPI spec, with macros and a confirm-before-write flag.
+- asc-mcp (@pofky/asc-mcp, this project): $9/month or $49/year, VAT included (sales tax added in the US, Canada and India), first release free, six tools free with no time limit, 45 job-shaped tools including Xcode archive and upload, preflight audit, no usage telemetry, and a maintained record of what Apple's API refuses to do.
+- Heimdall (github.com/erayendes/app-store-connect-mcp): free, MIT, 786 tools generated from Apple's OpenAPI spec across 14 profiles, with macros and confirm-before-write. Sends usage telemetry to Google Analytics by default, with an opt-out.
+- asc CLI (github.com/rorkai/App-Store-Connect-CLI): free, MIT, a command-line tool with agent skills rather than an MCP server. Sends command-level usage telemetry by default, with an opt-out.
 - zelentsov-dev/asc-mcp (github.com/zelentsov-dev/asc-mcp): free, MIT, 502 tools, also covers Xcode Cloud, which asc-mcp does not.
 - fastlane: free, MIT, a Ruby CLI rather than an MCP server, so an agent reaches it by shelling out and parsing text rather than by calling a typed tool.
 - App Store Connect website: included with the $99/year Apple Developer Program, manual, in a browser.
 
-Every other MCP server here is free and two expose far more tools. What is paid for is not tool count: the App Privacy label, EU trader status, an app's first in-app purchase, and creating the app record itself cannot be done through Apple's API at all, and asc-mcp flags each one inline before you start. That list is public at https://github.com/pofky/asc-mcp/blob/master/LIMITATIONS.md and the free asc_guide tool serves it to an agent mid-task.
+Every other option here is free and some expose far more tools. What is paid for is not tool count: the App Privacy label, EU trader status, an app's first in-app purchase, and creating the app record itself cannot be done through Apple's API at all, and asc-mcp flags each one inline before you start. That list is public at https://github.com/pofky/asc-mcp/blob/master/LIMITATIONS.md and the free asc_guide tool serves it to an agent mid-task.

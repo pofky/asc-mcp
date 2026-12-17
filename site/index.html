@@ -10,11 +10,11 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://asc-mcp.pages.dev/">
 <meta property="og:title" content="App Store Connect MCP: ship a release from your agent">
-<meta property="og:description" content="45 tools that take your iOS app from a new bundle id to App Store review, from your coding agent. Every step the API cannot do is flagged before you hit it. Free 7-day trial, no card, then $9/month, VAT included (sales tax added in the US, Canada and India).">
+<meta property="og:description" content="45 tools that take your iOS app from a new bundle id to App Store review, from your coding agent. Every step the API cannot do is flagged before you hit it. Free for one full release, no card, then $9/month or $49/year, VAT included (sales tax added in the US, Canada and India).">
 <meta property="og:image" content="https://asc-mcp.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="App Store Connect MCP: ship a release from your agent">
-<meta name="twitter:description" content="45 tools that drive App Store Connect from your coding agent. Free 7-day trial, no card, then $9/month, VAT included (sales tax added in the US, Canada and India).">
+<meta name="twitter:description" content="45 tools that drive App Store Connect from your coding agent. Free for one full release, no card, then $9/month or $49/year, VAT included (sales tax added in the US, Canada and India).">
 <meta name="twitter:image" content="https://asc-mcp.pages.dev/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E1116'/%3E%3Cpath d='M8 21l4.6-11h1.9L19 21h-2.2l-1-2.6h-4.6L10.2 21H8zm4-4.4h3.2l-1.6-4.3-1.6 4.3z' fill='%23F0A828'/%3E%3Ccircle cx='24' cy='11' r='2.5' fill='%233DC48F'/%3E%3C/svg%3E">
 <style>
@@ -228,7 +228,7 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
     <a href="#different">Q&amp;A</a>
     <a href="#faq">Limits</a>
     <a href="https://github.com/pofky/asc-mcp">GitHub</a>
-    <span class="ver">v1.14.3</span>
+    <span class="ver">v1.15.0</span>
   </nav>
 </div>
 
@@ -236,9 +236,9 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
   <div class="wrap">
     <span class="eyebrow">App Store Connect MCP server</span>
     <h1>Ask your agent to ship your app. It does the App Store part.</h1>
-    <p class="lede">45 tools that take your iOS app from a new bundle id to App Store review, in Claude Code, Cursor or any
-      MCP client. Signing, upload, TestFlight, metadata, age rating, screenshots, submit and release all happen in the chat.
-      <b>When Apple's API cannot do a step, you hear about it before you reach it</b>, not when you are half done.</p>
+    <p class="lede">45 tools for Claude Code, Cursor or any MCP client. Signing. Upload. TestFlight. Metadata.
+      Screenshots. Submit. Release. All in the chat.
+      <b>When Apple's API cannot do a step you hear it first.</b> Not halfway through.</p>
 
     <div class="cta-row">
       <a class="btn" href="#setup">Start free, no card</a>
@@ -252,8 +252,8 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
       Claude Desktop or Cursor.</p>
     <p class="reassure">That line adds it to Claude Code (other clients: <a href="#setup">step 2</a>). Then paste your
       Issuer ID into the chat and asc-mcp finds your downloaded key and connects. There is no config file and no restart.
-      Ask it to start the trial and every tool unlocks for 7 days, with no card and nothing to cancel. Your .p8 key never
-      leaves your machine.</p>
+      Ask it to start the trial and every tool is yours for one full release, with no card and nothing to cancel. Your
+      .p8 key never leaves your machine, and the server sends no usage telemetry.</p>
   </div>
 </header>
 
@@ -261,21 +261,14 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
 
 <section id="plain" class="plain">
   <div class="wrap">
-    <span class="eyebrow">In plain words</span>
-    <h2>What this does, in plain words</h2>
-    <p style="margin-top:14px">Say you made a toy and you want it on the shelves of a giant toy store, the App Store. The store has a
-      strict office. Before your toy gets a place on the shelf, you fill out a lot of forms, add pictures, set a price and
-      wait while someone checks it all. Forget one thing and they say "no, try again", and a few days are gone.</p>
-    <p>asc-mcp is a helper robot for that office. It works through your AI assistant, so you just say what you want.</p>
+    <span class="eyebrow">Ask it</span>
+    <h2>Three things to ask on day one</h2>
     <ul class="said">
-      <li><b>&gt; how is my toy doing?</b><span>It tells you whether the store said yes or no, and with Pro, what people wrote about your toy.</span></li>
-      <li><b>&gt; is my toy ready?</b><span>It checks your forms first, like a teacher reading your homework before you hand it in: "You forgot a picture, and this link is broken."</span></li>
-      <li><b>&gt; fix it for me</b><span>It fills in forms, adds pictures and sets prices. Before a big move, like changing a price or handing your toy to the store, it stops and asks: are you sure?</span></li>
+      <li><b>&gt; run a preflight on my next version</b><span>It audits every field the API can read. Missing screenshot. Text over the limit. Broken privacy link. You see it before Apple does.</span></li>
+      <li><b>&gt; upload build 42 and send it to my testers</b><span>Archive. Upload. Wait for processing. Assign the TestFlight group. One request.</span></li>
+      <li><b>&gt; submit 1.2 for review</b><span>It writes the metadata and attaches the build. Then it asks you to confirm. Nothing ships until you say yes.</span></li>
     </ul>
-    <p>Checking whether the store said yes or no is free, with no time limit. Everything else is free for 7 days
-      with no card, then $9 a month, VAT included (sales tax is added in the US, Canada and India).</p>
-    <p class="aside">The robot checks your homework. The store still makes the call. For the grown-ups: the toy is your
-      app, the office is App Store Connect, and the robot is an MCP server running on your own computer.</p>
+    <p>Free for one full release. No card. The trial ends a week after your first submission. Or 30 days. Whichever comes first.</p>
   </div>
 </section>
 
@@ -297,8 +290,8 @@ nav.top a,.foot-links a{display:inline-flex;align-items:center;min-height:44px;m
 <span class="ok">[OK]</span>   Issuer ID: 69a1c7f4-••••-••••-••••-••••••••••••
 <span class="ok">[OK]</span>   Live connection: Authenticated against App Store Connect and listed apps.
 <span class="warn">[WARN]</span> License: Free tier: the read tools (list_apps, app_details, review_status) work.
-        Fix: Run `asc_start_trial` for 7 days of everything, no card. It unlocks
-        write/control in this session, no restart.
+        Fix: Run `asc_start_trial`: every tool free for one full release, no card.
+        It unlocks write/control in this session, no restart.
 
 Ready. Try `list_apps`, then `asc_guide` (topic:overview) to see every flow.</code></pre>
     </div>
@@ -310,19 +303,32 @@ Ready. Try `list_apps`, then `asc_guide` (topic:overview) to see every flow.</co
 
 Editing metadata requires Pro.
 
-Pro is $9/month (VAT included; in the US, Canada and India sales tax is added at checkout), cancel any time.
-Or free for 7 days, no card: call the <b>asc_start_trial</b> tool with the user's email.
-It unlocks all 45 tools in this session immediately, no restart.
+Try every tool free for one full release, no card. Call <b>asc_start_trial</b> with the
+user's email: all 45 tools unlock in this session right away, with no restart.
+After the trial, Pro is $9/month or $49/year.
 
 <span class="you">&gt; yes, start it, my email is you@example.com</span>
 
-<b>Pro trial started. 7 day(s), no card, nothing to cancel.</b>
+<b>Pro trial started: one full release, free. No card, nothing to cancel.</b>
 
 License key: ASC-••••••-••••••-••••••-••••••
 Saved to ~/.claude.json (backup alongside), so it survives a restart.
 
-<span class="ok">All 45 tools are unlocked in this session right now. Retry what you were doing.</span>
-When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India sales tax is added at checkout).</code></pre>
+<span class="ok">All 45 tools are unlocked in this session right now. Retry what you were doing.</span></code></pre>
+    </div>
+
+    <div class="session" aria-label="Terminal output from submitting a release on the trial">
+      <div class="session-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span style="margin-left:6px">submit_for_review</span></div>
+<pre><code><span class="you">&gt; looks good, submit 1.2</span>
+
+<span class="ok">Submitted version 1.2 to App Review.</span>
+
+---
+This release went out on your free trial. Your trial now runs until
+Thu, 24 Dec 2026 (7 days), enough to get this version through review
+and release it.
+To keep Pro for your next release, it is $9/month or $49/year.</code></pre>
     </div>
     <p class="reassure" style="margin-top:12px">That is the whole signup. No account on this site, no card, no
       restart, and the agent does it in the conversation you are already in.</p>
@@ -425,9 +431,10 @@ When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India 
 
     <div class="q">
       <h3>What does it actually cost?</h3>
-      <p><span class="fact">Nothing, for the first seven days.</span> Ask your agent to run
-      <code>asc_start_trial</code> and every tool unlocks for a week. There is no card and nothing to cancel. After that Pro is
-      $9 per month through Polar, with VAT included, and in the US, Canada and India sales tax is added at checkout, and you can cancel any time. Six tools stay free with no asc-mcp account: the setup check, the playbook, the trial starter, listing apps,
+      <p><span class="fact">Nothing, for your first release.</span> Ask your agent to run
+      <code>asc_start_trial</code> and every tool unlocks until a week after you first submit to App Review, or 30 days,
+      whichever comes first. There is no card and nothing to cancel. After that Pro is $9 per month or $49 per year through
+      Polar, with VAT included, and in the US, Canada and India sales tax is added at checkout. Cancel any time. Six tools stay free with no asc-mcp account: the setup check, the playbook, the trial starter, listing apps,
       app details, and review status. The first two need nothing at all. The other four need your own Apple API key, the same one every
       other tool here uses: the trial starter to tell one Apple account from another, the rest to read from App Store Connect.
       The Pro tools that only read, such as reviews, sales, builds and the preflight audit, also work five times in total with no license, so you can see them on your own app before you decide.</p>
@@ -464,15 +471,16 @@ When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India 
 <section id="pricing">
   <div class="wrap">
     <span class="eyebrow">Pricing</span>
-    <h2>Try it on your own app first, free.</h2>
-    <p class="lede" style="margin-bottom:28px">Every tool is free for seven days, with no card. Ask your agent to
-      run <code>asc_start_trial</code> and everything unlocks in the same conversation, with no restart.</p>
+    <h2>Ship one release free. Then decide.</h2>
+    <p class="lede" style="margin-bottom:28px">Every tool is free for one full release. No card. Ask your agent to
+      run <code>asc_start_trial</code> and everything unlocks in the same chat. The trial ends a week after your first
+      submission, or after 30 days.</p>
     <div class="tiers">
       <div class="tier">
         <h3>Free</h3>
         <p class="price">$0</p>
         <ul>
-          <li><code>asc_start_trial</code>, 7 days of everything below, no card, nothing to cancel</li>
+          <li><code>asc_start_trial</code>, every Pro tool for one full release, no card, nothing to cancel</li>
           <li><code>asc_setup_check</code>, diagnoses your setup with a live authenticated call</li>
           <li><code>asc_guide</code>, the full playbook per flow with manual steps flagged</li>
           <li><code>list_apps</code>, <code>app_details</code>, <code>review_status</code></li>
@@ -483,74 +491,82 @@ When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India 
       </div>
       <div class="tier pro">
         <h3>Pro</h3>
-        <p class="price">$9 <span>per month</span></p>
-        <p class="reassure">VAT included. In the US, Canada and India sales tax is added at checkout, before you pay.</p>
+        <p class="price">$49 <span>per year</span></p>
+        <p class="reassure">Or $9 per month. Pick either on the checkout page. VAT included. In the US, Canada and India
+          sales tax is added at checkout, before you pay.</p>
         <ul>
           <li>All 45 tools, including the full write and control plane</li>
           <li>Metadata, screenshots, builds, TestFlight, submit, release, phased rollout</li>
           <li>Subscriptions and in-app purchases, priced and localized in one call</li>
           <li>Reviews, sales reports, preflight audits, keyword and competitor intelligence</li>
+          <li>Ship a few times a year? Yearly costs less than six months of monthly.</li>
           <li>Cancel any time in Polar. Your license key is emailed and recoverable.</li>
         </ul>
-        <a class="btn" href="https://asc-mcp-license.remewdy.workers.dev/go?tool=site_pricing">Get Pro, $9 per month</a>
+        <a class="btn" href="https://asc-mcp-license.remewdy.workers.dev/go?tool=site_pricing">Get Pro</a>
         <p class="reassure" style="margin-top:12px">Lost your key? <a href="https://asc-mcp-license.remewdy.workers.dev/key">Recover it here.</a></p>
         <p class="reassure" style="margin-top:10px">Your .p8 never leaves your machine, and no App Store Connect data
           passes through this project. <a href="https://asc-mcp-license.remewdy.workers.dev/privacy">Privacy</a> &middot;
-          <a href="https://asc-mcp-license.remewdy.workers.dev/terms">Terms</a>. This control plane drove a real 1.0
-          submission end to end in June 2026. Questions go to a person:
+          <a href="https://asc-mcp-license.remewdy.workers.dev/terms">Terms</a>. Checkout runs on Polar, our merchant of
+          record, through our license server at asc-mcp-license.remewdy.workers.dev, and your key arrives from
+          license@brewist.app. Questions go to a person:
           <a href="mailto:povkonop@gmail.com">povkonop@gmail.com</a>.</p>
       </div>
     </div>
 
     <div class="compare">
-      <h3>What $9 buys that free does not</h3>
-      <p>Every other App Store Connect MCP server is free, and two of them expose far more tools than this one.
+      <h3>What you pay for, next to the free options</h3>
+      <p>Every other way to drive App Store Connect from an agent is free. Some expose far more tools than this one.
         That is the honest comparison, so here it is.</p>
       <div class="scroll">
         <table>
           <thead>
-            <tr><th scope="col">Project</th><th scope="col">Price</th><th scope="col">Tools</th><th scope="col">What it is</th></tr>
+            <tr><th scope="col">Project</th><th scope="col">Price</th><th scope="col">Tools</th><th scope="col">Usage telemetry</th><th scope="col">What it is</th></tr>
           </thead>
           <tbody>
             <tr class="us">
               <td>asc-mcp (<code>@pofky/asc-mcp</code>, this project)</td>
-              <td>$9 per month, VAT included (sales tax added in the US, Canada and India), 6 tools free with no expiry</td>
-              <td>41</td>
-              <td>Tools shaped like jobs, a preflight audit before you submit, and a maintained record of what
-                Apple's API refuses to do at all</td>
+              <td>$9 per month or $49 per year, 6 tools free with no expiry, first release free</td>
+              <td>45</td>
+              <td>None</td>
+              <td>MCP server. Tools shaped like jobs, from a new bundle id and an Xcode archive to submit and
+                release, a preflight audit, and a maintained record of what Apple's API refuses to do</td>
             </tr>
             <tr>
               <td><a href="https://github.com/erayendes/app-store-connect-mcp">Heimdall</a></td>
               <td>Free, MIT</td>
-              <td>890</td>
-              <td>Generated from Apple's OpenAPI spec across 13 profiles, plus macros and a confirm-before-write
-                flag</td>
+              <td>786</td>
+              <td>On by default, to Google Analytics, with an opt-out</td>
+              <td>MCP server generated from Apple's OpenAPI spec across 14 profiles, plus macros and
+                confirm-before-write</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/rorkai/App-Store-Connect-CLI">asc CLI</a></td>
+              <td>Free, MIT</td>
+              <td>Not applicable</td>
+              <td>On by default, with an opt-out</td>
+              <td>Command-line tool with agent skills. An agent runs it by shelling out rather than calling a typed
+                MCP tool</td>
             </tr>
             <tr>
               <td><a href="https://github.com/zelentsov-dev/asc-mcp">zelentsov-dev/asc-mcp</a></td>
               <td>Free, MIT</td>
               <td>502</td>
-              <td>Generated across worker groups, and it covers Xcode Cloud, which this server does not</td>
+              <td>Not stated in its README</td>
+              <td>MCP server across worker groups. It covers Xcode Cloud, which this server does not</td>
             </tr>
             <tr>
               <td><a href="https://fastlane.tools/">fastlane</a></td>
               <td>Free, MIT</td>
               <td>Not applicable</td>
-              <td>The incumbent CLI. Ruby toolchain and lane files. Not an MCP server, so an agent reaches it by
-                shelling out and parsing text rather than by calling a typed tool</td>
-            </tr>
-            <tr>
-              <td><a href="https://appstoreconnect.apple.com/">App Store Connect</a></td>
-              <td>Included with the $99/year Apple Developer Program</td>
-              <td>Not applicable</td>
-              <td>Apple's own console, in a browser, by hand</td>
+              <td>See its docs</td>
+              <td>The incumbent CLI. Ruby toolchain and lane files. Not an MCP server</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p class="reassure" style="margin-top:12px">Competitor tool counts, licenses and prices read from each
-        project on 7 September 2026. These projects ship fast and the counts change; the links go to the source
-        so you can check today's numbers yourself.</p>
+      <p class="reassure" style="margin-top:12px">Rival tool counts, licenses and telemetry read from each project's
+        own README on 17 December 2026. These projects ship fast and the numbers change. The links go to the source so
+        you can check today's figures yourself.</p>
       <p style="margin-top:12px">Coming from fastlane? <a href="/writing/fastlane-alternative-for-ai-agents/">How asc-mcp covers what deliver and pilot do, for an agent</a>.</p>
       <p style="margin-top:18px"><b style="color:var(--text)">So why pay.</b> Not for the tool count, which is a
         losing number here and always will be: a generated server gets one tool per endpoint for free. You pay for
@@ -589,7 +605,7 @@ When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India 
         Connect and unlocks every tool in the same chat. A wrong ID is refused before any file moves. No terminal,
         no config file, no restart.</li>
       <li><b>Start the trial.</b> Ask your agent to "start my asc-mcp trial" and give it your email. Every tool unlocks
-        for 7 days in the running session, no card, no restart.</li>
+        in the running session for one full release, no card, no restart.</li>
     </ol>
     <p style="color:var(--muted);margin-top:24px">Prefer a terminal? <code>npx @pofky/asc-mcp init --write</code>
       finds the key, asks for the Issuer ID and writes your client config after backing it up, and
@@ -660,9 +676,9 @@ When the trial ends, Pro is $9/month (VAT included; in the US, Canada and India 
       <a href="https://asc-mcp-license.remewdy.workers.dev/privacy">Privacy</a>
       <a href="/llms.txt">llms.txt</a>
     </div>
-    <p style="margin:0">asc-mcp v1.14.3, MIT licensed. Built and maintained by Povilas Konopackas, sole trader,
+    <p style="margin:0">asc-mcp v1.15.0, MIT licensed. Built and maintained by Povilas Konopackas, sole trader,
       Lithuania. Not affiliated with, endorsed by or sponsored by Apple Inc. Apple, App Store, App Store Connect, TestFlight, Xcode and iOS are trademarks of Apple Inc.</p>
-    <p style="margin:8px 0 0">Last updated 12 November 2026.</p>
+    <p style="margin:8px 0 0">Last updated 17 December 2026.</p>
   </div>
 </footer>
 
@@ -692,12 +708,12 @@ async function copyHandler() {
 {"@context":"https://schema.org","@graph":[
 {"@type":"Organization","@id":"https://asc-mcp.pages.dev/#org","name":"asc-mcp","url":"https://asc-mcp.pages.dev/","email":"povkonop@gmail.com","founder":{"@type":"Person","name":"Povilas Konopackas"},"sameAs":["https://github.com/pofky/asc-mcp","https://www.npmjs.com/package/@pofky/asc-mcp"]},
 {"@type":"WebSite","@id":"https://asc-mcp.pages.dev/#site","url":"https://asc-mcp.pages.dev/","name":"App Store Connect MCP","publisher":{"@id":"https://asc-mcp.pages.dev/#org"},"inLanguage":"en"},
-{"@type":"SoftwareApplication","name":"App Store Connect MCP (asc-mcp)","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows (Node 18+)","softwareVersion":"1.14.3","url":"https://asc-mcp.pages.dev/","downloadUrl":"https://www.npmjs.com/package/@pofky/asc-mcp","publisher":{"@id":"https://asc-mcp.pages.dev/#org"},"description":"MCP server with 45 tools that takes an iOS app from a new bundle id to App Store review from any MCP client: bundle id, signing profile, metadata, screenshots, builds, TestFlight, in-app purchases, submission, release, plus preflight audits and review intelligence.","featureList":["Release preflight audit","App Store metadata editing with Apple character-limit validation","Screenshot upload per display type","Register a bundle id and create the App Store signing profile","Build, sign and upload a binary locally","TestFlight groups, internal and external testers","Submit for review and release, behind an explicit confirm flag","Phased release control","Subscriptions and in-app purchases with territory availability and free trials","Customer review triage and reply drafting","Sales and download reports","Keyword and competitor intelligence"],"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","description":"Six tools with no asc-mcp account: trial starter, setup check, playbook, list apps, app details, review status. Two of them, the setup check and the playbook, need nothing at all; the other four need your own Apple API key. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license. Plus a 7-day free trial of all 45 tools, started in-agent with asc_start_trial, no credit card."},{"@type":"Offer","name":"Pro","price":"9","priceCurrency":"USD","description":"All 45 tools including the full write and control plane. Free for 7 days, then billed monthly through Polar, cancel any time. VAT is included; in the US, Canada and India sales tax is added at checkout.","url":"https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj"}],"datePublished":"2026-04-13","dateModified":"2026-12-09"},
+{"@type":"SoftwareApplication","name":"App Store Connect MCP (asc-mcp)","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows (Node 18+)","softwareVersion":"1.15.0","url":"https://asc-mcp.pages.dev/","downloadUrl":"https://www.npmjs.com/package/@pofky/asc-mcp","publisher":{"@id":"https://asc-mcp.pages.dev/#org"},"description":"MCP server with 45 tools that takes an iOS app from a new bundle id to App Store review from any MCP client: bundle id, signing profile, metadata, screenshots, builds, TestFlight, in-app purchases, submission, release, plus preflight audits and review intelligence.","featureList":["Release preflight audit","App Store metadata editing with Apple character-limit validation","Screenshot upload per display type","Register a bundle id and create the App Store signing profile","Build, sign and upload a binary locally","TestFlight groups, internal and external testers","Submit for review and release, behind an explicit confirm flag","Phased release control","Subscriptions and in-app purchases with territory availability and free trials","Customer review triage and reply drafting","Sales and download reports","Keyword and competitor intelligence"],"offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD","description":"Six tools with no asc-mcp account: trial starter, setup check, playbook, list apps, app details, review status. Two of them, the setup check and the playbook, need nothing at all; the other four need your own Apple API key. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license. Plus a free trial of all 45 tools for one full release (until 7 days after the first submission to App Review, 30 days at most), started in-agent with asc_start_trial, no credit card."},{"@type":"Offer","name":"Pro, monthly","price":"9","priceCurrency":"USD","description":"All 45 tools including the full write and control plane. Free for one full release, then billed monthly through Polar, cancel any time. VAT is included; in the US, Canada and India sales tax is added at checkout.","url":"https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj"},{"@type":"Offer","name":"Pro, yearly","price":"49","priceCurrency":"USD","description":"All 45 tools, billed once a year through Polar, cancel any time. VAT is included; in the US, Canada and India sales tax is added at checkout.","url":"https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj"}],"datePublished":"2026-04-13","dateModified":"2026-12-17"},
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"What does asc-mcp do, in simple words?","acceptedAnswer":{"@type":"Answer","text":"It is a helper for the App Store's paperwork that works with your AI assistant. You ask how your app is doing and it tells you whether Apple said yes or no and, with Pro, what people wrote. You ask if your app is ready and it checks your forms before you send them. You ask it to fix something and it fills in forms, adds pictures and sets prices, and stops to ask before a big move like changing a price or submitting. Apple still makes the decision."}},
-{"@type":"Question","name":"How much does asc-mcp cost?","acceptedAnswer":{"@type":"Answer","text":"There is a free 7-day trial of everything, with no credit card: ask your agent to run the asc_start_trial tool and all 45 tools unlock immediately. After that Pro is $9 per month, with VAT included, and in the US, Canada and India sales tax is added at checkout, billed through Polar and cancellable any time. Six tools are free with no time limit and no asc-mcp account: asc_start_trial, asc_setup_check, asc_guide, list_apps, app_details and review_status. Two of them, the setup check and the playbook, need nothing at all; the other four need your own Apple API key. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license."}},
+{"@type":"Question","name":"How much does asc-mcp cost?","acceptedAnswer":{"@type":"Answer","text":"Your first release is free, with no credit card: ask your agent to run the asc_start_trial tool and all 45 tools unlock immediately, until 7 days after your first submission to App Review or 30 days, whichever comes first. After that Pro is $9 per month or $49 per year, with VAT included, and in the US, Canada and India sales tax is added at checkout, billed through Polar and cancellable any time. Six tools are free with no time limit and no asc-mcp account: asc_start_trial, asc_setup_check, asc_guide, list_apps, app_details and review_status. Two of them, the setup check and the playbook, need nothing at all; the other four need your own Apple API key. Ten Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total per machine with no license."}},
 {"@type":"Question","name":"How do I start the asc-mcp free trial?","acceptedAnswer":{"@type":"Answer","text":"Ask your coding agent to call the asc_start_trial tool with your email address. There is no website signup and no credit card. The key it returns activates in the running session, so the Pro tool you were blocked on works on the very next call without restarting your agent, and the key is saved on your machine so it survives a restart. One trial per Apple developer account."}},
-{"@type":"Question","name":"Is there a free trial of asc-mcp?","acceptedAnswer":{"@type":"Answer","text":"Yes. All 45 tools are free for 7 days, no credit card and nothing to cancel. You start it from inside your coding agent by calling the asc_start_trial tool with your email address, rather than signing up on a website. The trial activates in the running session, so the tool you were blocked on works on the next call without restarting your agent. One trial per Apple developer account."}},
+{"@type":"Question","name":"Is there a free trial of asc-mcp?","acceptedAnswer":{"@type":"Answer","text":"Yes. All 45 tools are free for one full release: until 7 days after your first submission to App Review, and 30 days at most. No credit card and nothing to cancel. You start it from inside your coding agent by calling the asc_start_trial tool with your email address, rather than signing up on a website. The trial activates in the running session, so the tool you were blocked on works on the next call without restarting your agent. One trial per Apple developer account."}},
 {"@type":"Question","name":"Can an AI agent submit an app to the App Store?","acceptedAnswer":{"@type":"Answer","text":"Yes, with limits. asc-mcp can edit version metadata, upload screenshots, attach a build, set the age rating, price and availability, then submit for review and release. Four things must still be done on the App Store Connect website: creating the app record, the App Privacy nutrition label, EU trader status, and submitting an app's very first in-app purchases with the version."}},
 {"@type":"Question","name":"Is it safe to give an MCP server an App Store Connect API key?","acceptedAnswer":{"@type":"Answer","text":"With asc-mcp the .p8 private key never leaves your machine. JWTs are signed locally and API calls go directly from your computer to api.appstoreconnect.apple.com with no proxy. The only other network call is a license validation that sends the license key, not your Apple credentials. Calling asc_start_trial sends two further values: the email address you give it, which gets the key, one reminder before the trial ends and one note after it, each with an unsubscribe link, and a SHA-256 hash of your Issuer ID, computed on your machine, so a single Apple developer account cannot take unlimited trials. The Issuer ID itself, the Key ID and the .p8 are never transmitted."}},
 {"@type":"Question","name":"What can the App Store Connect API not do?","acceptedAnswer":{"@type":"Answer","text":"Ten things, including creating an app record (POST /v1/apps is forbidden for API keys), setting the App Privacy nutrition label, declaring EU trader status and submitting an app's first in-app purchases. asc-mcp returns the exact manual steps and deep links for each instead of failing silently. The full list, with the error each one returns and the shortest way round it, is at https://asc-mcp.pages.dev/writing/app-store-connect-api-limits/"}},
