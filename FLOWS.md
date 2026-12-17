@@ -14,7 +14,7 @@ Failure contract, every flow (tasks/0005): a tool call that throws returns `isEr
 | F1 | Preflight loop | "Run a preflight before I submit" | A report that can be trusted, then fixes in the same conversation | Conversion, retention | tasks/0002 |
 | F2 | Preflight as first look | A free user asks for an audit | The product shown on the user's own app | Activation | tasks/0002 |
 | F3 | A subscriber gets their key | Checkout, `/key`, or `asc_start_trial` | The key, and only in the owner's mailbox | Retention | v1.10.1 |
-| F4 | Starting a trial | `asc_start_trial`, or the instructions when a call is refused | every tool for one full release in the running session | Conversion | tasks/0005 |
+| F4 | Starting a trial | `asc_start_trial`, or the instructions when a call is refused | every tool for one full release in the running session | Conversion | tasks/0005, tasks/0010 |
 | F5 | A license that is not answered or has ended | Startup, any tool | The truth about the key, and no offer the server would refuse | Retention | v1.10.1 |
 | F6 | Creating or changing something on sale | `create_iap`, `create_subscription`, `set_app_price`, `set_app_availability` | A second call before anything customers can see changes | Trust | tasks/0005 |
 | F7 | A visitor who does not know the jargon | Landing page `#plain` | What the product does, in plain words | Activation | tasks/0003 |
@@ -257,4 +257,4 @@ Success: a VALID build assigned to an internal group with the person in it.
 Change log: 2026-12-01, tasks/0008. `pre_build_command` ran any program the model named (a prompt injection could run `sh -c ...`); replaced by `pre_build` with two fixed generator commands.
 Change log: 2026-11-16, tasks/0007. A new app's first steps went to the portal or the website, and several replies were wrong on a real app; found and fixed by taking a test app through this flow.
 
-Change log: 2026-12-17. One trial in fifteen converted on a 7-day clock; the trial now covers one release, the paywall leads with it, a yearly plan sits beside monthly, and the landing page drops the toy-store explainer.
+Change log: 2026-12-17, tasks/0010. One trial in fifteen converted on a 7-day clock; the trial now covers one release, the paywall leads with it, a yearly plan sits beside monthly, and the landing page drops the toy-store explainer.
