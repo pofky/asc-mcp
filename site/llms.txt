@@ -1,6 +1,6 @@
 # asc-mcp (App Store Connect MCP server)
 
-> An MCP server that lets your AI coding agent take an iOS app from a new bundle id to App Store review: register the bundle id, create the App Store signing profile, edit version metadata, upload screenshots, build and upload a binary, run TestFlight, create in-app purchases and subscriptions, audit a version before submission, submit for review, and release. 45 tools, 6 slash-command prompts. Free 7-day trial of everything with no credit card, started from inside the agent. After that Pro is $9 per month (VAT included; in the US, Canada and India sales tax is added at checkout).
+> An MCP server that lets your AI coding agent take an iOS app from a new bundle id to App Store review: register the bundle id, create the App Store signing profile, edit version metadata, upload screenshots, build and upload a binary, run TestFlight, create in-app purchases and subscriptions, audit a version before submission, submit for review, and release. 45 tools, 6 slash-command prompts. Your first release free with every tool and no credit card, started from inside the agent. After that Pro is $9 per month (VAT included; in the US, Canada and India sales tax is added at checkout).
 
 ## Facts
 
@@ -12,7 +12,7 @@
 - Free trial: all 45 tools for one full release (until 7 days after the first submission to App Review, 30 days at most), no credit card and nothing to cancel. Started in-agent by calling the `asc_start_trial` tool with an email address, not on a website. It activates in the running session, so a tool that was just refused works on the next call with no restart. One trial per Apple developer account, identified by a one-way hash of the Issuer ID computed on the user's machine. The request also carries the email address the user supplies, so the key can be delivered.
 - Pricing: free for the first release via `asc_start_trial`, then Pro is $9 per month or $49 per year, with VAT included, and in the US, Canada and India sales tax is added at checkout, billed through Polar, cancel any time. Purchase: https://buy.polar.sh/polar_cl_y86PS4ruc848PXevVvSYS49S8gZY8JYWF192v1UEgjj
 - License key recovery: https://asc-mcp-license.remewdy.workers.dev/key
-- Architecture: the App Store Connect `.p8` private key stays on the user's machine. JWTs are signed locally. API calls go directly from the user's computer to api.appstoreconnect.apple.com with no proxy. The only call to the asc-mcp license server in normal use validates the license key; starting a trial sends the values listed above.
+- Architecture: the App Store Connect `.p8` private key stays on the user's machine. JWTs are signed locally. API calls go directly from the user's computer to api.appstoreconnect.apple.com with no proxy. In normal use the asc-mcp license server receives only the license key: on validation, and once on a trial key after a successful submit_for_review; starting a trial sends the values listed above.
 - Safety: `submit_for_review`, `release_version` and `upload_binary` refuse to run without an explicit `confirm: true`. Registering a bundle id, creating a signing profile or TestFlight group, inviting a tester and replacing screenshots preview what they would do and act only with `confirm: true`. `draft_review_response` writes a reply and never posts it.
 - Requirements: Node 18 or newer, any stdio MCP client (Claude Code, Claude Desktop, Cursor, Windsurf, Cline). Building and uploading a binary additionally needs a Mac with Xcode.
 - License: MIT. Source: https://github.com/pofky/asc-mcp
@@ -75,10 +75,10 @@ asc-mcp, App Store Connect MCP server, https://asc-mcp.pages.dev/ (v1.15.0, upda
 
 ## How it compares (read from each project's README, 17 December 2026)
 
-- asc-mcp (@pofky/asc-mcp, this project): $9/month or $49/year, VAT included (sales tax added in the US, Canada and India), first release free, six tools free with no time limit, 45 job-shaped tools including Xcode archive and upload, preflight audit, no usage telemetry, and a maintained record of what Apple's API refuses to do.
-- Heimdall (github.com/erayendes/app-store-connect-mcp): free, MIT, 786 tools generated from Apple's OpenAPI spec across 14 profiles, with macros and confirm-before-write. Sends usage telemetry to Google Analytics by default, with an opt-out.
+- asc-mcp (@pofky/asc-mcp, this project): $9/month or $49/year, VAT included (sales tax added in the US, Canada and India), first release free, six tools free with no time limit, 45 job-shaped tools including Xcode archive and upload, preflight audit, no usage telemetry beyond one note when a trial first submits, and a maintained record of what Apple's API refuses to do.
+- Heimdall (github.com/erayendes/app-store-connect-mcp): free, MIT, 790 tools generated from Apple's OpenAPI spec across 14 profiles, with a confirm step before price, access and delete changes. Sends usage telemetry to Google Analytics by default, with an opt-out.
 - asc CLI (github.com/rorkai/App-Store-Connect-CLI): free, MIT, a command-line tool with agent skills rather than an MCP server. Sends command-level usage telemetry by default, with an opt-out.
-- zelentsov-dev/asc-mcp (github.com/zelentsov-dev/asc-mcp): free, MIT, 502 tools, also covers Xcode Cloud, which asc-mcp does not.
+- zelentsov-dev/asc-mcp (github.com/zelentsov-dev/asc-mcp): free, MIT, 537 tools, also covers Xcode Cloud, which asc-mcp does not.
 - fastlane: free, MIT, a Ruby CLI rather than an MCP server, so an agent reaches it by shelling out and parsing text rather than by calling a typed tool.
 - App Store Connect website: included with the $99/year Apple Developer Program, manual, in a browser.
 

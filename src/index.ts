@@ -6,7 +6,7 @@ import { z } from "zod";
 import { ASCClient } from "./client.js";
 import { explainErrorLive } from "./errors.js";
 import { LICENSE_API_URL, validateLicense, clearLicenseCache, lastLicenseStatus, saveLicenseKey, savedLicenseKey, savedLicenseKeyPath } from "./license.js";
-import { requestTrial, reportTrialSubmission } from "./trial.js";
+import { requestTrial, withTrialSubmissionNote } from "./trial.js";
 import { registerPrompts } from "./prompts.js";
 import { installSkill, uninstallSkill } from "./skill-installer.js";
 import type { ASCConfig, Tier } from "./types.js";
@@ -796,11 +796,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       // A trial covers one release. Its first successful submission is when the
       // trial's last days start, and the one moment the product has just proved
       // itself, so the price is said there, once. A paid key is untouched.
-      const key = process.env.ASC_LICENSE_KEY;
-      if (!body.startsWith("Submitted version ") || !key || !lastLicenseStatus()?.trial) return body;
-      const reported = await reportTrialSubmission(key);
-      if (reported) clearLicenseCache();
-      return body + trialSubmittedNote(reported);
+      return withTrialSubmissionNote(body, process.env.ASC_LICENSE_KEY);
     }),
   );
 

@@ -14,7 +14,7 @@ Failure contract, every flow (tasks/0005): a tool call that throws returns `isEr
 | F1 | Preflight loop | "Run a preflight before I submit" | A report that can be trusted, then fixes in the same conversation | Conversion, retention | tasks/0002 |
 | F2 | Preflight as first look | A free user asks for an audit | The product shown on the user's own app | Activation | tasks/0002 |
 | F3 | A subscriber gets their key | Checkout, `/key`, or `asc_start_trial` | The key, and only in the owner's mailbox | Retention | v1.10.1 |
-| F4 | Starting a trial | `asc_start_trial`, or the instructions when a call is refused | 7 days of every tool in the running session | Conversion | tasks/0005 |
+| F4 | Starting a trial | `asc_start_trial`, or the instructions when a call is refused | every tool for one full release in the running session | Conversion | tasks/0005 |
 | F5 | A license that is not answered or has ended | Startup, any tool | The truth about the key, and no offer the server would refuse | Retention | v1.10.1 |
 | F6 | Creating or changing something on sale | `create_iap`, `create_subscription`, `set_app_price`, `set_app_availability` | A second call before anything customers can see changes | Trust | tasks/0005 |
 | F7 | A visitor who does not know the jargon | Landing page `#plain` | What the product does, in plain words | Activation | tasks/0003 |
@@ -110,11 +110,16 @@ Change log: 2026-11-14, found while shipping a new test app. A key saved to `~/.
 ## F4. Starting a trial
 
 Who: a free user with an Apple key.
-Goal: every tool for 7 days, with no card, without restarting.
-Entry: `asc_start_trial` with their address, usually after a refused call.
-Success: `Pro trial started`, and the refused call works when retried.
+Goal: every tool for one full release, with no card, without restarting.
+Entry: `asc_start_trial` with their address, usually after a refused call. The refusal leads with the trial, then gives the price ($9/month or $49/year) and one counted link.
+Success: `Pro trial started: one full release, free.`, and the refused call works when retried.
+End: the trial lasts until 7 days after its first successful `submit_for_review`, and 30 days at most. That submission's reply ends with `This release went out on your free trial.`, the new end date and the price, once. Trials started before 17 Dec 2026 keep 7 days.
 
 ### States on this flow
+
+- Trial submits in the same session it started: the server validates the key first, then reports `/trial/submitted`, so the note and the new end date still appear.
+- License server unreachable at submit: the submission stands; the note names the price without a date, and the trial keeps its existing end.
+- A resubmission after a rejection: the end date set by the first submission stays.
 
 - Again during the trial, on this machine or another one signed in to the same Apple account: the same trial key, `already_started`. Paid rows are checked first, so this never returns a paid key.
 - This Apple account has already trialled, or the address once had a paid subscription: `No new trial is available for <address>`, the price, and a checkout link. A second Apple account on the same address may trial: the email is deliberately not an anchor, so nobody can use up a stranger's trial by typing their address.
@@ -149,15 +154,16 @@ Success: the first call says exactly what would happen and changes nothing, and 
 - `manage_phased_release` on a version that is not approved or live: refuses, lists the states, points to `review_status`.
 - `set_app_availability`: first setup and widening need no confirm. A territory that is on going off needs it. An unknown code: `Nothing was changed: <code> is not a territory`.
 
-## F7. A visitor who does not know the jargon reads the landing page
+## F7. A visitor reads the landing page
 
-Added by `tasks/0003-prd-plain-words-explainer.md`.
+Added by `tasks/0003-prd-plain-words-explainer.md`; the toy-store explainer was replaced on 17 Dec 2026 (it talked down to developers who already run Claude Code).
 
-1. Landing page, hero: `Ship an App Store release without leaving your agent.` with `Start free, no card` and the install command.
-2. Next section, eyebrow `In plain words`, heading `What this does, explained like you're six`: the toy store story, then three things you say (`> how is my toy doing?`, `> is my toy ready?`, `> fix it for me`) with what each does.
-3. What it costs: yes-or-no status free with no time limit, everything else 7 days with no card, then $9 a month with the tax wording. Then: the store still decides, and what the toy, office and robot really are.
-4. Next section, eyebrow `In your agent`, heading `What it looks like when you ask`: the setup check and trial terminals, then the copyable trial sentence.
-5. Works at 320px with no sideways scroll. With scripts off, the text still reads; only the copy buttons do nothing.
+1. Landing page, hero: `Ask your agent to ship your app. It does the App Store part.` with `Start free, no card` and the install command.
+2. Next section, eyebrow `Ask it`, heading `Three things to ask on day one`: preflight, build to TestFlight, submit, each with what happens.
+3. What it costs: free for one full release with no card; ends a week after the first submission, or 30 days.
+4. Next section, eyebrow `In your agent`, heading `What it looks like when you ask`: the setup check, trial and trial-submission terminals, then the copyable trial sentence.
+5. Pricing: Free and Pro ($49 per year, or $9 per month, both on the Polar checkout), then a comparison with free rivals read 17 Dec 2026, including usage telemetry.
+6. Works at 320px with no sideways scroll. With scripts off, the text still reads; only the copy buttons do nothing.
 
 
 ## F8. First setup from the page or README
@@ -251,3 +257,4 @@ Success: a VALID build assigned to an internal group with the person in it.
 Change log: 2026-12-01, tasks/0008. `pre_build_command` ran any program the model named (a prompt injection could run `sh -c ...`); replaced by `pre_build` with two fixed generator commands.
 Change log: 2026-11-16, tasks/0007. A new app's first steps went to the portal or the website, and several replies were wrong on a real app; found and fixed by taking a test app through this flow.
 
+Change log: 2026-12-17. One trial in fifteen converted on a 7-day clock; the trial now covers one release, the paywall leads with it, a yearly plan sits beside monthly, and the landing page drops the toy-store explainer.

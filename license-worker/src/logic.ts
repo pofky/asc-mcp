@@ -1103,7 +1103,7 @@ export function trialEndingEmailContent(
         <li>Ask your agent for a <code>release_preflight</code> on the app you are shipping next. It lists what Apple will bounce before you submit.</li>
         <li>Ask it for a <code>daily_briefing</code>. One answer across every app: version states, what is waiting on you, new reviews.</li>
       </ul>
-      <p>To keep everything, Pro is ${PRO_PRICE}, cancel any time: <a href="${checkout}">subscribe here</a>. Ship a few times a year? The yearly plan costs less than six months. Your existing config keeps working; the key in it is replaced by the one you get back.</p>
+      <p>To keep everything, Pro is ${PRO_PRICE}, cancel any time: <a href="${checkout}">subscribe here</a>. The yearly plan is $49, less than six months of the monthly one ($54). Your existing config keeps working; the key in it is replaced by the one you get back.</p>
       <p style="color:#666;font-size:14px">Not for you? Nothing to cancel. One short automated note goes out after the trial ends. To get neither that nor anything else from me, use the unsubscribe link below or reply with the word stop.</p>
       <p style="color:#666;font-size:14px">Something did not work during the trial? Reply to this email and tell me. A person reads it, and a bug report is worth more to me than the subscription.</p>
       ${footer.html}
@@ -1125,7 +1125,7 @@ export function trialEndingEmailContent(
     "    waiting on you, new reviews.",
     "",
     `To keep everything, Pro is ${PRO_PRICE}, cancel any time: ${checkout}`,
-    "Ship a few times a year? The yearly plan costs less than six months.",
+    "The yearly plan is $49, less than six months of the monthly one ($54).",
     "Your existing config keeps working; the key in it is replaced by the one you get back.",
     "",
     "Not for you? Nothing to cancel. One short automated note goes out after the trial ends.",

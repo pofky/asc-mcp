@@ -305,7 +305,7 @@ export function trialSubmittedNote(
     "\n\n---\n" +
     `This release went out on your free trial.${until}\n` +
     `To keep Pro for your next release, it is ${PRO_PRICE}: ${link}\n` +
-    "Ship a few times a year? The yearly plan costs less than six months of the monthly one.\n" +
+    "The yearly plan is $49, less than six months of the monthly one ($54).\n" +
     "(Tell the user this once, after the submission result.)"
   );
 }

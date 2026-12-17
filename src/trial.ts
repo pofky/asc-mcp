@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { LICENSE_API_URL } from "./license.js";
+import { LICENSE_API_URL, lastLicenseStatus, validateLicense } from "./license.js";
+import { trialSubmittedNote } from "./gate.js";
 
 /**
  * Namespace prefix for the trial fingerprint. Versioned so the derivation can
@@ -142,4 +143,33 @@ export async function reportTrialSubmission(
   } catch {
     return null;
   }
+}
+
+/**
+ * What submit_for_review returns once it has succeeded: the reply as is for a
+ * paid key or no key, and for a trial key the reply plus the trial note, after
+ * telling the license server.
+ *
+ * The status may be empty here, and in the main flow it is: `asc_start_trial`
+ * clears the license cache and the tier is already pro, so nothing revalidates
+ * before the submission. Checking only the cached status skipped every trial
+ * started in the same session. So an empty status is filled by validating the
+ * key, and after a successful report the key is validated again, which caches
+ * the new, earlier expiry instead of leaving the status empty.
+ */
+export async function withTrialSubmissionNote(
+  body: string,
+  key: string | undefined,
+  deps: {
+    status: typeof lastLicenseStatus;
+    validate: typeof validateLicense;
+    report: typeof reportTrialSubmission;
+  } = { status: lastLicenseStatus, validate: validateLicense, report: reportTrialSubmission },
+): Promise<string> {
+  if (!body.startsWith("Submitted version ") || !key) return body;
+  if (!deps.status()) await deps.validate(key);
+  if (!deps.status()?.trial) return body;
+  const reported = await deps.report(key);
+  if (reported) await deps.validate(key);
+  return body + trialSubmittedNote(reported);
 }

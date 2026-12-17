@@ -141,7 +141,7 @@ function offlineTier(key: string): Tier {
     if (cached.expires && new Date(cached.expires).getTime() + (cached.trial ? 0 : RENEWAL_GRACE_MS) < Date.now()) return "free";
 
     console.error("asc-mcp: license server unreachable, honouring the last confirmed Pro verdict.");
-    cachedStatus = { valid: true, tier: "pro", expires: cached.expires ?? undefined } as LicenseStatus;
+    cachedStatus = { valid: true, tier: "pro", expires: cached.expires ?? undefined, ...(cached.trial ? { trial: true } : {}) } as LicenseStatus;
     cachedAt = Date.now();
     return "pro";
   } catch {
