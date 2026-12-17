@@ -19,7 +19,7 @@ import {
   timingSafeEqual,
   TRIAL_AFTER_SUBMIT_DAYS as WORKER_TRIAL_AFTER_SUBMIT_DAYS,
 } from "../license-worker/src/logic.js";
-import { fingerprintIssuer, requestTrial, reportTrialSubmission, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
+import { fingerprintIssuer, requestTrial, reportTrialSubmission, withTrialSubmissionNote, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
 import { requirePro, upgradeUrl, CHECKOUT_URL, TRIAL_MAX_DAYS, TRIAL_AFTER_SUBMIT_DAYS, trialSubmittedNote } from "../src/gate.js";
 import { validateLicense, clearLicenseCache } from "../src/license.js";
 import { injectLicenseKey, writeServerBlock } from "../src/setup.js";
@@ -697,5 +697,51 @@ describe("a trial's first submission", () => {
     const note = trialSubmittedNote(null);
     expect(note).not.toContain("now runs until");
     expect(note).toContain(upgradeUrl("trial_submitted"));
+  });
+});
+
+describe("submit_for_review on a trial key", () => {
+  const SUBMITTED = "Submitted version 1.2 to App Review.";
+  const reported = { expires: "2026-12-24T10:00:00.000Z", days_remaining: 7 };
+
+  function deps(initial: { trial?: boolean } | null) {
+    let status: { valid: boolean; tier: "pro"; trial?: boolean } | null = initial ? { valid: true, tier: "pro", ...initial } : null;
+    const calls: string[] = [];
+    return {
+      calls,
+      d: {
+        status: () => status as never,
+        validate: async () => {
+          calls.push("validate");
+          status = { valid: true, tier: "pro", trial: true };
+          return "pro" as const;
+        },
+        report: async () => {
+          calls.push("report");
+          return reported;
+        },
+      },
+    };
+  }
+
+  it("reports a trial started in this same session, whose status cache is empty", async () => {
+    const { d, calls } = deps(null);
+    const out = await withTrialSubmissionNote(SUBMITTED, "ASC-TRIAL", d);
+    expect(calls).toEqual(["validate", "report", "validate"]);
+    expect(out).toContain("This release went out on your free trial.");
+  });
+
+  it("leaves a paid key's reply untouched", async () => {
+    const { d, calls } = deps({});
+    expect(await withTrialSubmissionNote(SUBMITTED, "ASC-PAID", d)).toBe(SUBMITTED);
+    expect(calls).toEqual([]);
+  });
+
+  it("adds nothing to a submission that did not happen", async () => {
+    const { d, calls } = deps({ trial: true });
+    const refused = "No editable version to submit.";
+    expect(await withTrialSubmissionNote(refused, "ASC-TRIAL", d)).toBe(refused);
+    expect(await withTrialSubmissionNote(SUBMITTED, undefined, d)).toBe(SUBMITTED);
+    expect(calls).toEqual([]);
   });
 });
