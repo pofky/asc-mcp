@@ -1,3 +1,20 @@
+# v1.15.1: fixes from a run against 16 real apps
+
+We ran every read tool on 16 live apps, then tried to break the rest. Still 45 tools.
+
+Fixed:
+- `release_preflight` told an app already waiting for review to upload a new build, because Apple marks the submitted build expired for TestFlight. Following that would pull the submission. It is now a warning that says to leave it.
+- A misspelled argument ran the tool on its defaults. `wait_for_build` with a wrong name waited the full 30 minutes. Now the tool refuses and lists the arguments it takes.
+- `init --write` added a second copy of the server next to an existing `asc-mcp` entry, so every tool showed twice. It now updates the entry you have. It also refuses an Issuer ID that is not a UUID, or a Key ID that is not 10 characters, before writing anything.
+- `asc_setup_check` passed a malformed Issuer ID or Key ID and a damaged `.p8`, then failed with Apple's 401 or an OpenSSL error. It now names the bad value first.
+- A wrong app id now gets "No app with id" from every tool. Some offered to create a beta group or blamed your key's role.
+- `create_version`, `create_iap` and `create_subscription` check the version number, the product ID and the app before they ask you to confirm.
+- `review_status` names every state in words, like "Withdrawn from review by you".
+- `sales_report` refuses a date that has no report yet, instead of passing on Apple's 500 as an outage.
+- `wait_for_build` stops at the time you give it.
+
+Existing users need nothing from this release.
+
 # v1.15.0: a yearly plan, and the trial comes first
 
 Pro now has a yearly plan next to the monthly one. The free 7-day trial is unchanged, and a refused tool now tells you about it first.
