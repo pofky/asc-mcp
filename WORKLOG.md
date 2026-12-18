@@ -2,7 +2,7 @@
 
 ## Currently Active
 
-**1.15.0 built, not shipped (2026-12-18):** trial-first paywall, $49/year plan, landing and README rewrite, privacy C-2. The one-release trial was built, then held back by the owner: trial stays 7 days. Tests 782 + 142. Ship with `launch/ship-1.15.0.txt` (Polar write needs the operator). PRD 0010.
+**1.15.0 released (2026-12-18):** npm, GitHub release with .mcpb, MCP registry (workflow 50337086651 success), site deploy b353e90a, IndexNow. Polar checkout link carries $9/month and $49/year (read back from the API). Published package driven: handshake 1.15.0, 3 free tools. Publish needed the security-key web link; `script` wrapper + `open` worked, Chrome extension was not connected. Trial stays 7 days. PRD 0010.
 
 **Show HN posted (2026-12-09):** item 50828821, first comment in. IH blocked until the account comments; Reddit draft for the operator.
 

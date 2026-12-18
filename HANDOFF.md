@@ -4,7 +4,9 @@ Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce
 
 ## Where things stand
 
-**17-18 Dec: 1.15.0 built and tested, waiting on one operator command.** Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`.
+**18 Dec: 1.15.0 released on every surface.** npm 1.15.0 (latest), GitHub release v1.15.0 with `build/asc-mcp-1.15.0.mcpb`, MCP registry 1.15.0 (workflow 50337086651), site deploy b353e90a serving 1.15.0, IndexNow pinged. Polar checkout link 5bc67e31 holds monthly $9 and yearly $49, read back from the API. `npx @pofky/asc-mcp@1.15.0` handshakes 1.15.0 with 3 free tools. Not done: Glama sync, Pro tools not driven against real Apple on the published package, subscribe flow not walked live with the yearly option.
+
+Previous state: Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`.
 
 - **Built (branch):** trial-first paywall with one counted link; $49/year plan next to $9/month; lapsed payers sent to `/key`; README opening rewritten; site hero, "Three things to ask", pricing card, comparison re-read 17 Dec with a telemetry column; privacy discloses Brevo tracking (C-2) and auto-renewal; FLOWS F4/F7.
 - **Retraction, 18 Dec:** a one-release trial (until 7 days after first submission, 30 max) was built and tested, then the owner chose to keep the 7-day trial "for some bit". It is removed from code and copy (PRD 0010 amendment A1); the design lives in commits 24ea2d2 to 4960e3c. Unsolved if revisited: website submissions are invisible to the client.
@@ -12,7 +14,7 @@ Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce
 - **Admin stats readable again (18 Dec):** `ADMIN_TOKEN` rotated, Keychain `autopilot`/`ASC_MCP_ADMIN_TOKEN`, header `x-admin-secret`. Read 18 Dec: 14 trials, 1 converted; 5 of 9 paid rows active; 72 site_pricing checkout clicks all time.
 - **Not done:** README demo GIF. A real recording needs a public app to drive; the only test app must not be named in this public repo.
 - **Verified:** client 786/786, worker 142/142, tsc clean.
-- **Not done, blocked:** the prod guard refuses agent writes to the live Polar API, so the yearly product does not exist yet. **Ship = the one line in `launch/ship-1.15.0.txt`** (merge, push, `launch/polar-yearly-plan.sh`, worker deploy, terms check, `npm run release -- 1.15.0`, which stops for the npm 2FA link). Then by hand: tag push, `gh release` with the .mcpb, `wrangler pages deploy site --project-name asc-mcp --branch master`, IndexNow, Glama sync. The site and README name $49/year, so they ship only after the Polar script.
+- **Shipped 18 Dec** via `launch/ship-1.15.0.txt` plus the hand steps (tag, push, gh release, site deploy, IndexNow).
 - **Brevo open/click tracking still on.** Disclosed now; turning it off is a Brevo dashboard setting.
 - **Read on 2027-03-17:** trials, yearly vs monthly orders. Fewer than 2 new paid customers by then: maintenance mode.
 
