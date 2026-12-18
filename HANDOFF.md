@@ -8,7 +8,7 @@ Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce
 - Plugins installed after a file-level vet (memory `vetted-claude-plugins`): mcp-server-dev, swiftui-pro, marketing-skills. Skipped: cloudflare plugin (remote write MCP), security-guidance.
 - Customer audit (18 Dec): top of funnel is the constraint (about 178 installs a week vs Heimdall 1,740); free writers (Heimdall, asc CLI, Blitz) answer "why pay"; Glama shows tools [] and needs a signed-in rebuild; mcp.so stale and paid to edit; plugin directory needs a Verified org.
 - Still open, small: the .mcpb manifest marks the key file required even though auto-discovery works; release_notes names the server cwd when no project_path is given.
-- Operator: Brevo open/click tracking off (dashboard), Glama sign-in for a rebuild, org verification for the Claude directory.
+- Operator: org verification for the Claude directory. (Brevo set to anonymous tracking 18 Dec; Glama rebuilt on 1.15.1 code 18 Dec, labelled 1.14.4 by Glama.)
 
 **18 Dec: 1.15.0 released on every surface.** npm 1.15.0 (latest), GitHub release v1.15.0 with `build/asc-mcp-1.15.0.mcpb`, MCP registry 1.15.0 (workflow 50337086651), site deploy b353e90a serving 1.15.0, IndexNow pinged. Polar checkout link 5bc67e31 holds monthly $9 and yearly $49, read back from the API. `npx @pofky/asc-mcp@1.15.0` handshakes 1.15.0 with 3 free tools. Not done: Glama sync, Pro tools not driven against real Apple on the published package, subscribe flow not walked live with the yearly option.
 
@@ -21,7 +21,7 @@ Previous state: Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted, He
 - **Not done:** README demo GIF. A real recording needs a public app to drive; the only test app must not be named in this public repo.
 - **Verified:** client 786/786, worker 142/142, tsc clean.
 - **Shipped 18 Dec** via `launch/ship-1.15.0.txt` plus the hand steps (tag, push, gh release, site deploy, IndexNow).
-- **Brevo open/click tracking still on.** Disclosed now; turning it off is a Brevo dashboard setting.
+- **Brevo opens/clicks anonymous since 18 Dec** (Transactional emails > Tracking > Yes; no full off switch there). Privacy page says so (worker 8d8534fb). The pixel itself still lacks ePrivacy consent: bug-queue C-3, fix is text-only mail. Since 18 Dec the Brevo log no longer shows per-person opens, so don't read it for that.
 - **Read on 2027-03-17:** trials, yearly vs monthly orders. Fewer than 2 new paid customers by then: maintenance mode.
 
 ## Earlier: 9 Dec
