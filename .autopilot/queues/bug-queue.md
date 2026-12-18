@@ -11,7 +11,7 @@
   the `key_emailed` idempotency or the Brevo send. The audit replayed the real 5 August and
   7 September payloads against `wrangler dev` with a local D1 and all states came out right; that
   replay is the shape the test should take.
-- [ ] **2026-10-09** `ADMIN_TOKEN` for the worker's `/admin/stats` has no copy in Keychain, so the
+- [x] **2026-10-09** (fixed 2026-12-18: rotated, Keychain `autopilot`/`ASC_MCP_ADMIN_TOKEN`, header `x-admin-secret`) `ADMIN_TOKEN` for the worker's `/admin/stats` has no copy in Keychain, so the
   route cannot be read from this machine; counts come from read-only D1 queries instead. Rotate it
   and store it under service `autopilot`.
 

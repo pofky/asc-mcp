@@ -369,7 +369,6 @@ async function handleRequest(
         return await handleTrial(request, env, corsHeaders);
       }
 
-
       if (url.pathname === "/b") {
         return handleBeacon(request, url, ctx, env, wasHead);
       }

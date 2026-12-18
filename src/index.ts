@@ -599,7 +599,13 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
     "review_status",
     "Check the current App Store review status - in review, waiting, approved, or rejected.",
     { app_id: z.string().regex(/^\d+$/, "App ID must be numeric").describe("App Store Connect app ID") },
-    safe((args) => reviewStatus(client, args)),
+    safe(async (args) => {
+      // A trial started in this session leaves the status empty (asc_start_trial
+      // clears it), so fill it before deciding whether the trial note applies.
+      const key = process.env.ASC_LICENSE_KEY;
+      if (key && !lastLicenseStatus()) await validateLicense(key).catch(() => undefined);
+      return reviewStatus(client, args, lastLicenseStatus);
+    }),
   );
 
   // --- Pro tools (gated) ---

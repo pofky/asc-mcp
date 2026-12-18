@@ -4,6 +4,7 @@ Pro now has a yearly plan next to the monthly one. The free 7-day trial is uncha
 
 New:
 - Pro has a yearly plan: $49 a year, next to $9 a month. Pick either on the checkout page.
+- On a trial, `review_status` tells you once when the trial ends while your release is in review or approved, so an approval does not land after the trial with no way to release it.
 
 Changed:
 - A refused Pro tool now offers the trial first, then the price, with one link instead of two.

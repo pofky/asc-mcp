@@ -116,6 +116,8 @@ Success: `Pro trial started. 7 day(s)`, and the refused call works when retried.
 
 ### States on this flow
 
+- During the trial, `review_status` on a version in review or approved (submitted through the tool or on the App Store Connect website): the reply ends, once per session, with `This release is on your free trial, which ends <date>`, what that means for releasing it, and the price with one counted link.
+
 - Again during the trial, on this machine or another one signed in to the same Apple account: the same trial key, `already_started`. Paid rows are checked first, so this never returns a paid key.
 - This Apple account has already trialled, or the address once had a paid subscription: `No new trial is available for <address>`, the price, and a checkout link. A second Apple account on the same address may trial: the email is deliberately not an anchor, so nobody can use up a stranger's trial by typing their address.
 - A live subscription on the address: F3.

@@ -1,6 +1,6 @@
 /** review_status names the attached build and each product's review state (test-app friction row 25). */
 import { describe, it, expect } from "vitest";
-import { reviewStatus } from "../src/tools/review-status.js";
+import { reviewStatus, trialReleaseNote, resetTrialReleaseNote } from "../src/tools/review-status.js";
 
 type Product = { productId: string; state: string };
 
@@ -67,5 +67,41 @@ describe("review_status", () => {
   it("adds no product section for an app that sells nothing", async () => {
     const out = await reviewStatus(client({ state: "READY_FOR_SALE", build: "3" }) as never, { app_id: "1" });
     expect(out).not.toContain("In-app purchases and subscriptions");
+  });
+});
+
+describe("review_status on a trial key", () => {
+  const trial = { valid: true, tier: "pro" as const, trial: true, expires: "2026-12-25T10:00:00.000Z" };
+  const now = new Date("2026-12-20T10:00:00.000Z");
+
+  it("says once, while the release is with Apple, when the trial ends and the price", () => {
+    resetTrialReleaseNote();
+    const note = trialReleaseNote("WAITING_FOR_REVIEW", trial, now);
+    expect(note).toContain("This release is on your free trial, which ends Fri, 25 Dec 2026 (5 days left).");
+    expect(note).toContain("release_version needs Pro");
+    expect(note).toContain("/go?tool=review_status");
+    expect(trialReleaseNote("IN_REVIEW", trial, now)).toBe("");
+  });
+
+  it("tells an approved release waiting on the developer to go out before the trial ends", () => {
+    resetTrialReleaseNote();
+    expect(trialReleaseNote("PENDING_DEVELOPER_RELEASE", trial, now)).toContain("release it before then");
+  });
+
+  it("says nothing to a paid key, a free user, or a version not sent to Apple", () => {
+    resetTrialReleaseNote();
+    expect(trialReleaseNote("WAITING_FOR_REVIEW", { valid: true, tier: "pro" }, now)).toBe("");
+    expect(trialReleaseNote("WAITING_FOR_REVIEW", null, now)).toBe("");
+    expect(trialReleaseNote("PREPARE_FOR_SUBMISSION", trial, now)).toBe("");
+    expect(trialReleaseNote(undefined, trial, now)).toBe("");
+  });
+
+  it("is appended to the review_status reply", async () => {
+    resetTrialReleaseNote();
+    const out = await reviewStatus(client({ state: "IN_REVIEW", build: "6" }) as never, { app_id: "1" }, () => ({ ...trial, expires: new Date(Date.now() + 3 * 86_400_000).toISOString() }));
+    expect(out).toContain("This release is on your free trial");
+    resetTrialReleaseNote();
+    const paid = await reviewStatus(client({ state: "IN_REVIEW", build: "6" }) as never, { app_id: "1" }, () => ({ valid: true, tier: "pro" }));
+    expect(paid).not.toContain("free trial");
   });
 });

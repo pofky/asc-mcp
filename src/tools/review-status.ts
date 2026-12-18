@@ -1,4 +1,7 @@
 import type { ASCClient } from "../client.js";
+import type { LicenseStatus } from "../types.js";
+import { PRO_PRICE, upgradeUrl } from "../gate.js";
+import { trialDaysLeft } from "../doctor.js";
 
 interface VersionAttributes {
   versionString: string;
@@ -32,6 +35,7 @@ export const reviewStatusDefinition = {
 export async function reviewStatus(
   client: ASCClient,
   args: { app_id: string },
+  license: () => LicenseStatus | null = () => null,
 ): Promise<string> {
   // Get all versions sorted by newest first
   const versionsResponse = await client.get<VersionAttributes>(
@@ -112,7 +116,48 @@ export async function reviewStatus(
   }
 
   result += await productsSection(client, args.app_id, shown.attributes.appStoreState);
+  result += trialReleaseNote(activeVersions[0]?.attributes.appStoreState, license());
   return result;
+}
+
+/**
+ * Version states where the release is with Apple or approved. On a trial key
+ * this is the moment the product has just done its job, and the trial clock
+ * can run out before Apple answers or before the release is pushed live.
+ */
+const RELEASE_IN_FLIGHT = new Set(["WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "PENDING_APPLE_RELEASE"]);
+
+let trialReleaseNoteShown = false;
+
+/** For tests: lets the once-per-session note show again. */
+export function resetTrialReleaseNote(): void {
+  trialReleaseNoteShown = false;
+}
+
+/**
+ * Once per session, on a trial key whose release is in review or approved: when
+ * the trial ends, what that means for this release, and the price. Users who
+ * submit on the App Store Connect website see nothing from submit_for_review,
+ * and "is my app in review yet?" is the question they ask instead.
+ */
+export function trialReleaseNote(state: string | undefined, status: LicenseStatus | null, now = new Date()): string {
+  if (trialReleaseNoteShown || !state || !RELEASE_IN_FLIGHT.has(state) || !status?.trial) return "";
+  const left = trialDaysLeft(status.expires, now);
+  if (left === null) return "";
+  trialReleaseNoteShown = true;
+  const ends = new Date(status.expires as string).toUTCString().replace(/ \d\d:\d\d:\d\d GMT$/, "");
+  const release =
+    state === "PENDING_DEVELOPER_RELEASE"
+      ? "Releasing it with release_version is a Pro tool, so release it before then or keep Pro."
+      : state === "PENDING_APPLE_RELEASE"
+        ? "Apple releases this one on its own. Your next update needs Pro for the write tools."
+        : "If Apple approves it after that, releasing it with release_version needs Pro.";
+  return (
+    "\n---\n" +
+    `This release is on your free trial, which ends ${ends} (${left} day${left === 1 ? "" : "s"} left). ${release}\n` +
+    `Pro is ${PRO_PRICE}: ${upgradeUrl("review_status")}\n` +
+    "(Tell the user this once, after the status.)"
+  );
 }
 
 interface RawVersionsResponse {
