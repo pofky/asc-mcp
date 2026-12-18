@@ -1,5 +1,6 @@
 import { DUO_REQUIRED_FROM, DUO_SDK_FROM, IPAD_REQUIRED_SET, IPHONE_ACCEPTED_SETS, LIMITS, PLACEHOLDER_PATTERNS, PLATFORM_REQUIRED_SET, TERMS_LINK_PATTERN, type RuleId } from "../rules.js";
 import type { BuildInfo, Finding, Part, ProjectInput, RecordSnapshot, ScreenshotSet, Status, VersionLocalization, VersionSnapshot } from "../types.js";
+import { EDITABLE_VERSION_STATES } from "../../editable.js";
 
 /** Apple's own rejections. DEVELOPER_REJECTED is the developer withdrawing it, which has no reasons to read. */
 export const REJECTED_STATES: ReadonlySet<string> = new Set(["REJECTED", "METADATA_REJECTED", "INVALID_BINARY"]);
@@ -154,9 +155,16 @@ function checkBuild(v: VersionSnapshot): Finding[] {
   if (!build) return [finding("build.attached", "fail", "No build is attached to this version.")];
   const out: Finding[] = [];
   const stillSubmittable = !v.auditingLive;
+  // A version in the review queue cannot change its build without being pulled
+  // from review. Apple marks such builds expired for TestFlight (seen 18 Dec on
+  // two real apps, 11 days after upload), and "upload a new one" there would
+  // cost the user their place in the queue.
+  const alreadySubmitted = stillSubmittable && !EDITABLE_VERSION_STATES.has(v.state);
   if (build.processingState === "PROCESSING") out.push(finding("build.attached", "warn", `Build ${build.version} is still processing.`));
   else if (build.processingState !== "VALID") out.push(finding("build.attached", "fail", `Build ${build.version} is in state ${build.processingState}.`));
   // Expiry ends TestFlight access; a build already live keeps working on the store.
+  else if (build.expired && alreadySubmitted)
+    out.push(finding("build.attached", "warn", `Build ${build.version} shows as expired for TestFlight. This version is already submitted with it, so leave it: changing the build means pulling the submission. If Apple rejects the version, upload a new build before resubmitting.`));
   else if (build.expired && stillSubmittable) out.push(finding("build.attached", "fail", `Build ${build.version} has expired. Upload a new one.`));
   else out.push(finding("build.attached", "pass", `Build ${build.version} is attached and valid.`));
 

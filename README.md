@@ -80,7 +80,7 @@ The plugin lives in [`plugin/`](plugin/), and its README says what it runs and s
 npx @pofky/asc-mcp init --write --issuer <your-issuer-uuid>   # add --config <path> if you keep several client configs
 ```
 
-It never invents a value: if the Issuer ID is missing it says so instead of writing a config that fails at Apple's auth. `--key-path`, `--key-id` and `--license` are there for the same reason, and every one of them also reads from the matching `ASC_*` environment variable. Already paid? `--license <key>` adds your Pro key to the config.
+It never invents a value: if the Issuer ID is missing, or is not a UUID, it says so instead of writing a config that fails at Apple's auth. If your client already has an asc-mcp entry, it updates that one instead of adding a second. `--key-path`, `--key-id` and `--license` are there for the same reason, and every one of them also reads from the matching `ASC_*` environment variable. Already paid? `--license <key>` adds your Pro key to the config.
 
 **Global install.** `npm install -g @pofky/asc-mcp`, then use `asc-mcp` where the examples say `npx -y @pofky/asc-mcp`.
 
@@ -89,7 +89,7 @@ It never invents a value: if the Issuer ID is missing it says so instead of writ
 ```json
 {
   "mcpServers": {
-    "appstore-connect": {
+    "asc-mcp": {
       "command": "npx",
       "args": ["-y", "@pofky/asc-mcp"],
       "env": {

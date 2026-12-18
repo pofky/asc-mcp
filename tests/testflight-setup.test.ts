@@ -140,10 +140,17 @@ describe("invite_beta_tester on an internal group", () => {
 
 describe("list_beta_groups with none", () => {
   it("names create_beta_group, not the website", async () => {
-    const f = fake({ "/v1/betaGroups": [] });
+    const f = fake({ "/v1/betaGroups": [], "/v1/apps/123": { id: "123" } });
     const out = await listBetaGroups(f.client, { app_id: "123" }, "pro");
     expect(out).toContain("create_beta_group");
     expect(out).not.toContain("the human adds a group");
+  });
+
+  it("says the app does not exist instead of offering to create a group for it", async () => {
+    const f = fake({ "/v1/betaGroups": [] });
+    const out = await listBetaGroups(f.client, { app_id: "999" }, "pro");
+    expect(out).toContain("No app with id 999");
+    expect(out).not.toContain("create_beta_group");
   });
 });
 

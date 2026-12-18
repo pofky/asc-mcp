@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { TRIAL_TERMS } from "./gate.js";
+import { ISSUER_FORMAT_HINT, KEY_ID_FORMAT_HINT, isIssuerId, isKeyId } from "./id-format.js";
 
 /** Apple's standard, tool-agnostic location for the App Store Connect API key. */
 export const STANDARD_KEY_DIR = join(homedir(), ".appstoreconnect", "private_keys");
@@ -54,6 +55,9 @@ export function keyIdFromPath(path: string): string | null {
  * config saying `"command": "asc-mcp"` fails to start for everyone who did not
  * also `npm i -g`. npx works in both cases and matches the README.
  */
+/** The name the README, the site and `claude mcp add asc-mcp` use for this server. */
+export const SERVER_NAME = "asc-mcp";
+
 export const SERVER_LAUNCH = {
   command: "npx",
   args: ["-y", "@pofky/asc-mcp"],
@@ -217,10 +221,17 @@ export function writeServerBlock(path: string, env: Record<string, string>): str
   // optional license-key prompt, silently lost ASC_LICENSE_KEY and dropped to
   // the free tier with no message saying so. Anything the user typed this time
   // wins; anything they did not is left alone.
-  const previous = (servers["appstore-connect"] as { env?: Record<string, string> } | undefined)?.env;
+  // Update the block that already launches this server, whatever it is named.
+  // Writing a fixed name beside the README's `asc-mcp` gave the client two
+  // copies of the same server and every tool twice (found 18 Dec).
+  // A different server already holding the name keeps it; ours goes beside it.
+  const name =
+    Object.keys(servers).find((k) => launchesThisServer(servers[k])) ??
+    (SERVER_NAME in servers ? "appstore-connect" : SERVER_NAME);
+  const previous = (servers[name] as { env?: Record<string, string> } | undefined)?.env;
   const merged = { ...(previous ?? {}), ...env };
 
-  servers["appstore-connect"] = { ...SERVER_LAUNCH, env: merged };
+  servers[name] = { ...SERVER_LAUNCH, env: merged };
   existing.mcpServers = servers;
   writeFileSync(path, JSON.stringify(existing, null, 2) + "\n");
 
@@ -328,7 +339,7 @@ export function parseInitArgs(argv: string[]): InitOptions {
 
 /** The paste-ready client config block for a set of environment variables. */
 function configBlock(env: Record<string, string>) {
-  return { mcpServers: { "appstore-connect": { ...SERVER_LAUNCH, env } } };
+  return { mcpServers: { [SERVER_NAME]: { ...SERVER_LAUNCH, env } } };
 }
 
 /**
@@ -363,6 +374,12 @@ function runInitNonInteractive(
   if (!keyPath) missing.push("the .p8 path (--key-path, or ASC_PRIVATE_KEY_PATH)");
   if (!keyId) missing.push("the Key ID (--key-id, or ASC_KEY_ID)");
   if (!issuerId) missing.push("the Issuer ID (--issuer, or ASC_ISSUER_ID)");
+
+  const wrong = formatProblems(keyId, issuerId);
+  if (!missing.length && wrong.length) {
+    process.stdout.write(`${wrong.join("\n")}\nNothing was written.\n`);
+    return 1;
+  }
 
   if (missing.length) {
     process.stdout.write(
@@ -466,6 +483,12 @@ export async function runInit(options: InitOptions | boolean = {}): Promise<numb
     opts.licenseKey ||
     (await prompt("Pro license key (optional, press Enter to skip): "));
 
+  const wrong = formatProblems(keyId, issuerId);
+  if (wrong.length) {
+    process.stdout.write(`${wrong.join("\n")}\nNothing was written. Run init again with the right value.\n`);
+    return 1;
+  }
+
   const env: Record<string, string> = {
     ASC_KEY_ID: keyId,
     ASC_ISSUER_ID: issuerId,
@@ -519,4 +542,12 @@ export async function runInit(options: InitOptions | boolean = {}): Promise<numb
       "  4. Optional: `npx @pofky/asc-mcp install-skill` adds the bundled review-triage Claude Skill.\n",
   );
   return 0;
+}
+
+/** One line per identifier that does not have Apple's shape, empty when both do. */
+function formatProblems(keyId: string | null | undefined, issuerId: string | null | undefined): string[] {
+  const out: string[] = [];
+  if (keyId && !isKeyId(keyId)) out.push(`"${keyId}" is not a Key ID. ${KEY_ID_FORMAT_HINT}`);
+  if (issuerId && !isIssuerId(issuerId)) out.push(`"${issuerId}" is not an Issuer ID. ${ISSUER_FORMAT_HINT}`);
+  return out;
 }

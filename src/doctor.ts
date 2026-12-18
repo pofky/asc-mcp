@@ -7,6 +7,7 @@
  */
 
 import { existsSync, readFileSync } from "node:fs";
+import { createPrivateKey } from "node:crypto";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
 import { getToken, clearTokenCache } from "./auth.js";
@@ -14,6 +15,7 @@ import { validateLicense, lastLicenseStatus, LICENSE_API_URL } from "./license.j
 import { discoverPrivateKey, keyIdFromPath } from "./setup.js";
 import { currentAscOutage, outageLine } from "./apple-status.js";
 import { ISSUES_URL } from "./errors.js";
+import { ISSUER_FORMAT_HINT, KEY_ID_FORMAT_HINT, isIssuerId, isKeyId } from "./id-format.js";
 import { PRO_PRICE, TRIAL_TERMS, UPGRADE_URL } from "./gate.js";
 
 export type CheckStatus = "ok" | "warn" | "fail";
@@ -78,6 +80,15 @@ export async function runDoctor(): Promise<DoctorReport> {
       detail: `Path is set but the file does not exist: ${keyPath}`,
       fix: "Check the path, or move the .p8 to ~/.appstoreconnect/private_keys/ and unset ASC_PRIVATE_KEY_PATH to auto-detect it.",
     });
+  } else if (!isReadablePrivateKey(resolvePath(keyPath))) {
+    // Without this the file passed as found and the failure surfaced two checks
+    // later as an OpenSSL decoder error blamed on "or no network" (18 Dec).
+    checks.push({
+      name: "API key file (.p8)",
+      status: "fail",
+      detail: `${keyPath} is not a readable .p8 private key.`,
+      fix: `Use the AuthKey_<KeyID>.p8 file exactly as Apple downloaded it, unedited. Apple lets you download it once; if it is lost or damaged, revoke the key and create a new one at ${INTEGRATIONS_URL}.`,
+    });
   } else {
     checks.push({
       name: "API key file (.p8)",
@@ -103,6 +114,8 @@ export async function runDoctor(): Promise<DoctorReport> {
       detail: "No Key ID. It is normally read from the .p8 filename (AuthKey_XXXXXXXXXX.p8).",
       fix: `Keep the name Apple gave the file (AuthKey_<KeyID>.p8), or set ASC_KEY_ID to the 10-character Key ID shown next to the key at ${INTEGRATIONS_URL}.`,
     });
+  } else if (!isKeyId(keyId)) {
+    checks.push({ name: "Key ID", status: "fail", detail: `"${keyId}" is not a Key ID.`, fix: `${KEY_ID_FORMAT_HINT} Copy it from ${INTEGRATIONS_URL}.` });
   } else {
     checks.push({ name: "Key ID", status: "ok", detail: keyId });
   }
@@ -116,12 +129,14 @@ export async function runDoctor(): Promise<DoctorReport> {
       detail: "ASC_ISSUER_ID is unset.",
       fix: `Copy the Issuer ID (a UUID at the top of ${INTEGRATIONS_URL}) and paste it to your agent, which saves it with asc_connect. Or run \`npx @pofky/asc-mcp init\` to generate the config.`,
     });
+  } else if (!isIssuerId(issuerId)) {
+    checks.push({ name: "Issuer ID", status: "fail", detail: `"${issuerId}" is not an Issuer ID.`, fix: `${ISSUER_FORMAT_HINT} Paste the right one to your agent, which saves it with asc_connect.` });
   } else {
     checks.push({ name: "Issuer ID", status: "ok", detail: issuerId });
   }
 
   // 4. Live authentication: only attempt if the three inputs are present.
-  if (keyId && issuerId && keyPath && existsSync(resolvePath(keyPath))) {
+  if (keyId && issuerId && keyPath && !checks.some((c) => c.status === "fail")) {
     try {
       clearTokenCache();
       const token = await getToken(keyId, issuerId, keyPath);
@@ -173,7 +188,7 @@ export async function runDoctor(): Promise<DoctorReport> {
         name: "Live connection",
         status: "fail",
         detail: `Could not sign or send the request: ${msg}`,
-        fix: "Usually a malformed .p8 (must be the downloaded PKCS#8 file, unchanged) or no network. Re-download the key if needed.",
+        fix: "The key file read fine, so this is most likely the network: check the connection and retry. If it persists, report it at " + ISSUES_URL + ".",
       });
     }
   } else {
@@ -311,4 +326,14 @@ export function formatDoctor(report: DoctorReport): string {
       : "Not ready yet. Fix the [FAIL] lines above, then run this again.",
   );
   return lines.join("\n");
+}
+
+/** Whether the file parses as a private key, which is what signing needs. */
+function isReadablePrivateKey(path: string): boolean {
+  try {
+    createPrivateKey(readFileSync(path, "utf8"));
+    return true;
+  } catch {
+    return false;
+  }
 }

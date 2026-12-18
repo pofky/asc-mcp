@@ -3,9 +3,13 @@ import { runDoctor, formatDoctor, trialDaysLeft } from "../src/doctor.js";
 import { clearLicenseCache } from "../src/license.js";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { generateKeyPairSync } from "node:crypto";
 import { join } from "node:path";
 
 const SAVED = { ...process.env };
+
+/** A real P-256 key in Apple's .p8 format (PKCS#8 PEM), made fresh per run. */
+const P8 = generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ type: "pkcs8", format: "pem" }).toString();
 
 describe("runDoctor", () => {
   beforeEach(() => {
@@ -43,12 +47,42 @@ describe("runDoctor", () => {
   it("reads the Key ID from a key file outside the standard folder", async () => {
     const dir = mkdtempSync(join(tmpdir(), "asc-doctor-picked-"));
     const picked = join(dir, "AuthKey_ABC0000000.p8");
-    writeFileSync(picked, "not a real key");
+    writeFileSync(picked, P8);
     process.env.ASC_PRIVATE_KEY_PATH = picked;
     const report = await runDoctor();
     const keyId = report.checks.find((c) => c.name === "Key ID");
     expect(keyId?.status).toBe("ok");
     expect(report.checks.find((c) => c.name === "API key file (.p8)")?.status).toBe("ok");
+  });
+
+  it("fails a key file that is not a private key, instead of an OpenSSL error blamed on the network", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "asc-doctor-corrupt-"));
+    const bad = join(dir, "AuthKey_ABC0000000.p8");
+    writeFileSync(bad, "not a key");
+    process.env.ASC_PRIVATE_KEY_PATH = bad;
+    process.env.ASC_ISSUER_ID = "69a6de70-03db-47e3-e053-5b8c7c11a4d1";
+    const report = await runDoctor();
+    const file = report.checks.find((c) => c.name === "API key file (.p8)");
+    expect(file?.status).toBe("fail");
+    expect(file?.detail).toContain("not a readable .p8");
+    expect(report.checks.find((c) => c.name === "Live connection")?.status).toBe("warn");
+  });
+
+  it("names a malformed Issuer ID and Key ID instead of passing them to Apple", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "asc-doctor-format-"));
+    const key = join(dir, "AuthKey_ABC0000000.p8");
+    writeFileSync(key, P8);
+    process.env.ASC_PRIVATE_KEY_PATH = key;
+    process.env.ASC_KEY_ID = "short";
+    process.env.ASC_ISSUER_ID = "notauuid";
+    const fetchSpy = vi.spyOn(globalThis, "fetch");
+    const report = await runDoctor();
+    expect(report.checks.find((c) => c.name === "Key ID")?.status).toBe("fail");
+    const issuer = report.checks.find((c) => c.name === "Issuer ID");
+    expect(issuer?.status).toBe("fail");
+    expect(issuer?.fix).toContain("UUID");
+    expect(report.checks.find((c) => c.name === "Live connection")?.status).toBe("warn");
+    expect(fetchSpy.mock.calls.some(([u]) => String(u).includes("api.appstoreconnect.apple.com"))).toBe(false);
   });
 
   it("skips the live connection when credentials are incomplete", async () => {

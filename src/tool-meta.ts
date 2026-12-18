@@ -97,12 +97,19 @@ export function toolMeta(name: ToolName | SetupOnlyToolName): { title: string; a
     name in SETUP_ONLY_META ? SETUP_ONLY_META[name as SetupOnlyToolName] : TOOL_META[name as ToolName];
   return {
     title,
-    annotations:
-      effect === "read"
-        ? { title, readOnlyHint: true }
-        : { title, readOnlyHint: false, destructiveHint: true },
+    annotations: {
+      ...(effect === "read" ? { title, readOnlyHint: true } : { title, readOnlyHint: false, destructiveHint: true }),
+      openWorldHint: !CLOSED_WORLD.has(name),
+    },
   };
 }
+
+/**
+ * Tools that never leave this machine: the bundled playbook and a local git log.
+ * Every other tool talks to App Store Connect or the license server, which the
+ * connector directory asks servers to announce as `openWorldHint: true`.
+ */
+const CLOSED_WORLD: ReadonlySet<string> = new Set(["asc_guide", "release_notes"]);
 
 /** Whether a tool only reads. False for a name that is not a tool. */
 export function isReadTool(name: string): boolean {

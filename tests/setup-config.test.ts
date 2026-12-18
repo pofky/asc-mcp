@@ -29,7 +29,7 @@ describe("generated MCP server config", () => {
     writeServerBlock(path, { ASC_ISSUER_ID: "abc" });
 
     const cfg = JSON.parse(readFileSync(path, "utf-8"));
-    expect(cfg.mcpServers["appstore-connect"]).toEqual({
+    expect(cfg.mcpServers["asc-mcp"]).toEqual({
       command: "npx",
       args: ["-y", "@pofky/asc-mcp"],
       env: { ASC_ISSUER_ID: "abc" },
@@ -45,7 +45,7 @@ describe("generated MCP server config", () => {
     const cfg = JSON.parse(readFileSync(path, "utf-8"));
     expect(cfg.mcpServers.other).toEqual({ command: "foo" });
     expect(cfg.theme).toBe("dark");
-    expect(cfg.mcpServers["appstore-connect"].env.ASC_LICENSE_KEY).toBe("ASC-X");
+    expect(cfg.mcpServers["asc-mcp"].env.ASC_LICENSE_KEY).toBe("ASC-X");
     expect(existsSync(`${path}.bak`)).toBe(true);
   });
 
@@ -57,5 +57,27 @@ describe("generated MCP server config", () => {
 
     expect(status).toContain("Could not parse");
     expect(readFileSync(path, "utf-8")).toBe("{not json");
+  });
+});
+
+describe("writeServerBlock and an existing entry", () => {
+  it("updates the entry that already launches this server instead of adding a second one", () => {
+    const dir = mkdtempSync(join(tmpdir(), "asc-dup-"));
+    const path = join(dir, "claude_desktop_config.json");
+    writeFileSync(path, JSON.stringify({ mcpServers: { "my-asc": { command: "npx", args: ["-y", "@pofky/asc-mcp"], env: { ASC_LICENSE_KEY: "ASC-K" } } } }));
+    writeServerBlock(path, { ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" });
+    const cfg = JSON.parse(readFileSync(path, "utf-8"));
+    expect(Object.keys(cfg.mcpServers)).toEqual(["my-asc"]);
+    expect(cfg.mcpServers["my-asc"].env).toEqual({ ASC_LICENSE_KEY: "ASC-K", ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" });
+  });
+
+  it("never overwrites an unrelated server that happens to be called asc-mcp", () => {
+    const dir = mkdtempSync(join(tmpdir(), "asc-dup-"));
+    const path = join(dir, ".mcp.json");
+    writeFileSync(path, JSON.stringify({ mcpServers: { "asc-mcp": { command: "/opt/other/server" } } }));
+    writeServerBlock(path, { ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" });
+    const cfg = JSON.parse(readFileSync(path, "utf-8"));
+    expect(cfg.mcpServers["asc-mcp"]).toEqual({ command: "/opt/other/server" });
+    expect(cfg.mcpServers["appstore-connect"].args).toEqual(["-y", "@pofky/asc-mcp"]);
   });
 });

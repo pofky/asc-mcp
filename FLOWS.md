@@ -53,6 +53,7 @@ Success: `NO BLOCKING ISSUES FOUND: ... This is not a prediction of App Review's
 - Apple rejected the version: selected, with `UNKNOWN  version.rejected` and a link to App Store Connect, because Apple's API does not give the reasons. The verdict stays NOT CONFIRMED until it is resubmitted.
 - Folder with no project: `UNKNOWN`, `No Xcode project or source found in <path>`. Folder building other bundle ids: `UNKNOWN`, and no data type checklist from it.
 - Several platforms: `## App-wide`, then `## v2.0 (iOS)`, `## v3.0 (macOS)`. Fix lines name the version: `Fix:  update_version_metadata platform MAC_OS, description`. A fix tool called without it refuses, naming both versions, and writes nothing.
+- Version already in the review queue with a build Apple marks expired for TestFlight: `WARN  build.attached`, `Saw:  Build <n> shows as expired for TestFlight. This version is already submitted with it, so leave it ...`. Never tells the user to upload a new build, which would mean pulling the submission. On an editable version the same build is `FAIL`, `Upload a new one.`
 - Nothing in progress: `No version is being prepared. This audits the live v2.2 (iOS); create_version starts the next one.`
 - App Store Connect down, bad app id, no versions: a reply starting `Error:`, with no verdict.
 - Rules over 90 days old: `Rule set verified <date>, over 90 days ago. Update asc-mcp.`
@@ -177,7 +178,7 @@ Success: `asc_setup_check` says every check is OK, then `Pro trial started`.
 | 1 | Hero | Reads what is needed, copies the command | `claude mcp add asc-mcp -- npx -y @pofky/asc-mcp`, `Copy` | Line under it: other clients go to step 2 of setup; then paste the Issuer ID in the chat |
 | 2 | `#setup` step 1 | Makes the key, downloads the `.p8`, leaves the page open | `Create an App Store Connect API key.` | Where the Issuer ID is on that page |
 | 3 | `#setup` step 2 | Adds the server | `claude mcp add ...`, or the JSON line for Cursor, Windsurf, Cline | The agent lists three tools: `asc_setup_check`, `asc_guide`, `asc_connect` |
-| 4 | Agent | "connect asc-mcp, my Issuer ID is <uuid>" | `asc_connect` | `Connected to App Store Connect with key <id>. <n> apps in the account.`, `Your key was moved from ~/Downloads/... to ~/.appstoreconnect/private_keys/...`, then 41 tools in the same chat |
+| 4 | Agent | "connect asc-mcp, my Issuer ID is <uuid>" | `asc_connect` | `Connected to App Store Connect with key <id>. <n> apps in the account.`, `Your key was moved from ~/Downloads/... to ~/.appstoreconnect/private_keys/...`, then 45 tools in the same chat |
 | 5 | Agent | Asks for the trial with their email | "start my asc-mcp trial" | `Pro trial started` |
 
 ### States on this flow
@@ -255,3 +256,5 @@ Change log: 2026-12-01, tasks/0008. `pre_build_command` ran any program the mode
 Change log: 2026-11-16, tasks/0007. A new app's first steps went to the portal or the website, and several replies were wrong on a real app; found and fixed by taking a test app through this flow.
 
 Change log: 2026-12-17, tasks/0010. One trial in fifteen converted: the paywall now leads with the trial, a yearly plan sits beside monthly, and the landing page drops the toy-store explainer. A one-release trial was built and held back by the owner on 18 Dec; the trial stays 7 days.
+
+Change log: 2026-12-18, bug sweep across 16 real apps. F1: an expired build on a version already waiting for or in review is a warning, not a failure (it told two real apps to pull their submissions). review_status names every Apple version state in words, including `Withdrawn from review by you`. Same day, from an adversarial pass on 1.15.0: a misspelled tool argument is refused by name (`Unknown argument "x". This tool takes: ...`) instead of running on defaults; `init` refuses a non-UUID Issuer ID or malformed Key ID and updates the existing asc-mcp entry instead of adding a second; `asc_setup_check` fails a malformed ID or an unreadable .p8 before trying Apple; a nonexistent app_id gets `No app with id <id> in this account.` from every tool; create_version, create_iap and create_subscription check the number, product ID and app before offering confirm; sales_report refuses a date with no report yet.

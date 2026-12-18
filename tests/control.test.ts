@@ -512,7 +512,13 @@ describe("set_app_price", () => {
 });
 
 describe("creating a product takes a second call", () => {
-  const untouched = { get: async () => { throw new Error("must not reach Apple"); } } as never;
+  // The preview reads that the app exists, and writes nothing.
+  const untouched = {
+    get: async (path: string) => {
+      if (path === "/v1/apps/1") return { data: { id: "1" } };
+      throw new Error("must not reach Apple");
+    },
+  } as never;
   const iap = { app_id: "1", product_id: "com.a.life", reference_name: "r", display_name: "d", description: "x", type: "NON_CONSUMABLE", price_usd: 4.99 } as never;
   const sub = { app_id: "1", group_reference_name: "G", group_display_name: "G", product_id: "com.a.m", reference_name: "r", display_name: "d", description: "x", period: "ONE_MONTH", price_usd: 2.99 } as never;
   it("create_iap names what it would make, and touches nothing", async () => {
@@ -527,6 +533,11 @@ describe("creating a product takes a second call", () => {
   });
   it("still reports a bad argument first", async () => {
     expect(await createIAP(untouched, { app_id: "1" } as never, "pro")).toContain("Missing required");
+  });
+  it("refuses a product ID Apple would refuse, before offering confirm", async () => {
+    const out = await createIAP(untouched, { ...(iap as object), product_id: "a b" } as never, "pro");
+    expect(out).toContain('"a b" is not a valid product ID');
+    expect(out).not.toContain("confirm: true");
   });
 });
 

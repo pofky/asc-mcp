@@ -13,13 +13,14 @@ interface ListedTool {
   title?: string;
   description?: string;
   inputSchema?: { properties?: Record<string, unknown> };
-  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean };
+  annotations?: { title?: string; readOnlyHint?: boolean; destructiveHint?: boolean; openWorldHint?: boolean };
 }
 
 /** Start the built server, list its tools, and return them with its stderr. */
 async function listTools(
   env: Record<string, string | undefined>,
-): Promise<{ tools: ListedTool[]; err: string }> {
+  extra: object[] = [],
+): Promise<{ tools: ListedTool[]; err: string; replies: Record<number, any> }> {
   const child = spawn(process.execPath, [ENTRY], {
     env: { ...process.env, ...env, HOME: join(ROOT, "tests", "no-such-home") },
     stdio: ["pipe", "pipe", "pipe"],
@@ -37,6 +38,7 @@ async function listTools(
     },
     { jsonrpc: "2.0", method: "notifications/initialized" },
     { jsonrpc: "2.0", id: 2, method: "tools/list" },
+    ...extra,
   ];
   child.stdin.write(requests.map((r) => JSON.stringify(r)).join("\n") + "\n");
   child.stdin.end();
@@ -53,14 +55,16 @@ async function listTools(
     }, 20_000);
   });
 
+  const replies: Record<number, any> = {};
   for (const line of out.split("\n").filter(Boolean)) {
     try {
       const message = JSON.parse(line);
-      if (message.id === 2) return { tools: message.result.tools, err };
+      if (typeof message.id === "number") replies[message.id] = message;
     } catch {
       // Not a JSON-RPC frame.
     }
   }
+  if (replies[2]) return { tools: replies[2].result.tools, err, replies };
   throw new Error(`no tools/list response. stderr: ${err}`);
 }
 
@@ -104,6 +108,8 @@ describe("tool annotations on the wire", () => {
         const destructive = t.annotations?.destructiveHint === true;
         expect(readOnly !== destructive, `${t.name}: readOnly=${readOnly} destructive=${destructive}`).toBe(true);
         expect(t.name.length).toBeLessThanOrEqual(64);
+        // Connector directory checklist: announce whether the tool reaches an external system.
+        expect(typeof t.annotations?.openWorldHint, `${t.name} has no openWorldHint`).toBe("boolean");
       }
     }, 30_000);
   }
@@ -193,4 +199,30 @@ describe("plugin folder", () => {
     });
     expect(result.status, result.stderr).toBe(0);
   });
+});
+
+describe("openWorldHint", () => {
+  it("only the bundled playbook and the local git log stay on this machine", async () => {
+    const { tools } = await listTools(FULL_MODE);
+    const closed = tools.filter((t) => t.annotations?.openWorldHint === false).map((t) => t.name).sort();
+    expect(closed).toEqual(["asc_guide", "release_notes"]);
+  }, 30_000);
+});
+
+describe("unknown arguments", () => {
+  it("every tool's schema refuses keys it does not declare", async () => {
+    const { tools } = await listTools(FULL_MODE);
+    for (const t of tools) {
+      expect((t as any).inputSchema?.additionalProperties, `${t.name} accepts unknown keys`).toBe(false);
+    }
+  }, 30_000);
+
+  it("a misspelled argument is refused by name, with the ones the tool takes", async () => {
+    const call = { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "asc_guide", arguments: { topik: "overview" } } };
+    const { replies } = await listTools(FULL_MODE, [call]);
+    const text = JSON.stringify(replies[3]);
+    expect(text).toContain("Unknown argument");
+    expect(text).toContain("topik");
+    expect(text).toContain("This tool takes: topic");
+  }, 30_000);
 });

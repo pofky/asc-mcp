@@ -2,6 +2,7 @@ import type { ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { requirePro } from "../gate.js";
 import { pickEditableVersion } from "../editable.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 interface BuildAttrs {
   version: string;
@@ -24,6 +25,7 @@ export async function listBuilds(
   const gate = requirePro(tier, "Listing builds", "list_builds");
   if (gate) return gate;
 
+  if (args.limit !== undefined && !(args.limit >= 1)) return "Error: limit must be between 1 and 50.\n\nNext: the AI calls list_builds again with limit from 1 to 50, or without limit.";
   const res = await client.get<BuildAttrs>("/v1/builds", {
     "filter[app]": args.app_id,
     sort: "-uploadedDate",
@@ -35,13 +37,9 @@ export async function listBuilds(
     // filter[app] with a bogus id returns an empty list, not a 404, so "no
     // builds" would send someone off to re-upload a build for an app that does
     // not exist. Check which of the two it is.
-    const appExists = await client
-      .get(`/v1/apps/${args.app_id}`, { "fields[apps]": "name" })
-      .then(() => true)
-      .catch(() => false);
-    return appExists
+    return (await appExists(client, args.app_id))
       ? "No builds found for this app. Upload one with upload_binary (or Xcode/Transporter) first."
-      : `No app with id ${args.app_id} in this account.\n\nNext: the AI calls list_apps to get the right app_id, then retries.`;
+      : appNotFound(args.app_id);
   }
   const lines = builds.map((b) => {
     const a = b.attributes;
@@ -83,6 +81,7 @@ export async function waitForBuild(
     const builds = Array.isArray(res.data) ? res.data : res.data ? [res.data] : [];
     const newest = builds[0];
     if (!newest) {
+      if (!last && !(await appExists(client, args.app_id))) return appNotFound(args.app_id);
       last = wanted ? `build ${wanted} not listed yet` : "no builds yet";
     } else {
       last = `${newest.attributes.version}: ${newest.attributes.processingState}`;
@@ -102,7 +101,10 @@ export async function waitForBuild(
         );
       }
     }
-    await new Promise((r) => setTimeout(r, poll));
+    // Never sleep past the deadline: a 1-second limit took 10 seconds (18 Dec).
+    const left = maxWait - (Date.now() - start);
+    if (left <= 0) break;
+    await new Promise((r) => setTimeout(r, Math.min(poll, left)));
   }
   return (
     `Timed out after ${Math.round(maxWait / 1000)}s waiting for a VALID build. Last seen: ${last}. ` +

@@ -68,15 +68,16 @@ describe("a license server that comes back", () => {
       (await rpc("tools/call", { name, arguments: args })).result.content.map((c) => c.text).join("\n");
 
     await rpc("initialize", { protocolVersion: "2024-11-05", capabilities: {}, clientInfo: { name: "t", version: "1" } });
-    const during = await call("create_version", { app_id: "1", version_string: "2.0" });
+    // A Pro tool that answers without reaching Apple, so only the license decides the reply.
+    const during = await call("set_eu_trader_status", { app_id: "1" });
     expect(during).toContain("could not be checked");
     expect(during).not.toContain("7 days");
 
     up = true;
     // The retry is rate limited, so the doctor's own check is what picks this up.
     await call("asc_setup_check", {});
-    const after = await call("create_version", { app_id: "1", version_string: "2.0" });
+    const after = await call("set_eu_trader_status", { app_id: "1" });
     expect(after).not.toContain("requires Pro");
-    expect(after).toContain("confirm");
+    expect(after).toContain("Trader Status");
   }, 30_000);
 });

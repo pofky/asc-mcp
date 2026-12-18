@@ -47,11 +47,11 @@ describe("init in a non-interactive shell", () => {
   };
 
   it("prints a complete, paste-ready block when everything is known", () => {
-    const out = runInit(scratch(), { ...KEY_ENV, ASC_ISSUER_ID: "issuer-uuid" });
+    const out = runInit(scratch(), { ...KEY_ENV, ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" });
     const block = JSON.parse(out.slice(out.indexOf("{"), out.lastIndexOf("}") + 1));
-    expect(block.mcpServers["appstore-connect"].env).toEqual({
+    expect(block.mcpServers["asc-mcp"].env).toEqual({
       ASC_KEY_ID: "ABCDE12345",
-      ASC_ISSUER_ID: "issuer-uuid",
+      ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555",
       ASC_PRIVATE_KEY_PATH: "/keys/AuthKey_ABCDE12345.p8",
     });
   });
@@ -61,10 +61,10 @@ describe("init in a non-interactive shell", () => {
     const path = join(home, ".claude.json");
     writeFileSync(path, JSON.stringify({ mcpServers: { other: { command: "x" } } }));
 
-    runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "issuer-uuid" }, ["--write"]);
+    runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" }, ["--write"]);
 
     const cfg = JSON.parse(readFileSync(path, "utf-8"));
-    expect(cfg.mcpServers["appstore-connect"].env.ASC_ISSUER_ID).toBe("issuer-uuid");
+    expect(cfg.mcpServers["asc-mcp"].env.ASC_ISSUER_ID).toBe("11111111-2222-4333-8444-555555555555");
     expect(cfg.mcpServers.other).toEqual({ command: "x" });
     expect(existsSync(`${path}.bak`)).toBe(true);
   });
@@ -73,10 +73,10 @@ describe("init in a non-interactive shell", () => {
     const home = scratch();
     const path = join(home, "picked.json");
 
-    runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "issuer-uuid" }, ["--write", "--config", path]);
+    runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" }, ["--write", "--config", path]);
 
     const cfg = JSON.parse(readFileSync(path, "utf-8"));
-    expect(cfg.mcpServers["appstore-connect"].env.ASC_ISSUER_ID).toBe("issuer-uuid");
+    expect(cfg.mcpServers["asc-mcp"].env.ASC_ISSUER_ID).toBe("11111111-2222-4333-8444-555555555555");
   });
 
   it("still prints the block when the chosen config is not valid JSON", () => {
@@ -84,7 +84,7 @@ describe("init in a non-interactive shell", () => {
     const path = join(home, "broken.json");
     writeFileSync(path, "{not json");
 
-    const out = runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "issuer-uuid" }, ["--write", "--config", path]);
+    const out = runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" }, ["--write", "--config", path]);
 
     // The file is left alone, the user is told why, and the block they need is
     // printed, instead of "wrote" being assumed and nothing being shown.
@@ -93,13 +93,22 @@ describe("init in a non-interactive shell", () => {
     expect(out).toContain("paste the block printed below");
     expect(out).toContain("Paste this into your client's MCP config");
     const block = JSON.parse(out.slice(out.indexOf("{\n"), out.lastIndexOf("}") + 1));
-    expect(block.mcpServers["appstore-connect"].env.ASC_ISSUER_ID).toBe("issuer-uuid");
+    expect(block.mcpServers["asc-mcp"].env.ASC_ISSUER_ID).toBe("11111111-2222-4333-8444-555555555555");
     expect(out).not.toContain("Restart your MCP client, then run");
   });
 
   it("takes the Issuer ID from a flag, so nothing has to be in the environment", () => {
-    const out = runInit(scratch(), KEY_ENV, ["--issuer", "flag-uuid"]);
-    expect(out).toContain('"ASC_ISSUER_ID": "flag-uuid"');
+    const out = runInit(scratch(), KEY_ENV, ["--issuer", "66666666-7777-4888-9999-aaaaaaaaaaaa"]);
+    expect(out).toContain('"ASC_ISSUER_ID": "66666666-7777-4888-9999-aaaaaaaaaaaa"');
+  });
+
+  it("refuses an Issuer ID that is not a UUID and writes nothing", () => {
+    const home = scratch();
+    writeFileSync(join(home, ".claude.json"), "{}");
+    const out = runInit(home, KEY_ENV, ["--write", "--issuer", "notauuid"]);
+    expect(out).toContain('"notauuid" is not an Issuer ID');
+    expect(out).toContain("Nothing was written");
+    expect(JSON.parse(readFileSync(join(home, ".claude.json"), "utf-8"))).toEqual({});
   });
 
   it("names what is missing instead of inventing it", () => {
@@ -116,7 +125,7 @@ describe("init in a non-interactive shell", () => {
     writeFileSync(join(home, ".claude.json"), "{}");
     writeFileSync(join(home, ".mcp.json"), "{}");
 
-    const out = runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "issuer-uuid" }, ["--write"]);
+    const out = runInit(home, { ...KEY_ENV, ASC_ISSUER_ID: "11111111-2222-4333-8444-555555555555" }, ["--write"]);
 
     expect(out).toContain("More than one client config exists");
     expect(JSON.parse(readFileSync(join(home, ".claude.json"), "utf-8"))).toEqual({});

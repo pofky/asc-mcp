@@ -245,7 +245,7 @@ async function productsSection(client: ASCClient, appId: string, versionState: s
   return out;
 }
 
-function formatReviewState(state: string): string {
+export function formatReviewState(state: string): string {
   const emoji: Record<string, string> = {
     WAITING_FOR_REVIEW: "Waiting for Review",
     IN_REVIEW: "In Review",
@@ -256,6 +256,17 @@ function formatReviewState(state: string): string {
     METADATA_REJECTED: "Metadata Rejected",
     PREPARE_FOR_SUBMISSION: "Preparing",
     READY_FOR_REVIEW: "Ready for Review (not submitted)",
+    DEVELOPER_REJECTED: "Withdrawn from review by you",
+    INVALID_BINARY: "Invalid Binary",
+    WAITING_FOR_EXPORT_COMPLIANCE: "Waiting for Export Compliance",
+    PROCESSING_FOR_APP_STORE: "Processing for App Store",
+    PENDING_CONTRACT: "Pending Contract",
+    ACCEPTED: "Accepted",
+    READY_FOR_DISTRIBUTION: "Ready for Distribution",
+    REPLACED_WITH_NEW_VERSION: "Replaced with New Version",
+    REMOVED_FROM_SALE: "Removed from Sale",
+    DEVELOPER_REMOVED_FROM_SALE: "Removed from Sale by you",
+    NOT_APPLICABLE: "Not Applicable",
   };
   return emoji[state] || state;
 }

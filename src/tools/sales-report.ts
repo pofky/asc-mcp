@@ -66,6 +66,16 @@ export async function salesReport(
   const frequency = args.frequency || "DAILY";
   const reportDate =
     args.report_date || getYesterday();
+  // Apple answers a future date with a 500 that reads as an outage, so a retry
+  // never helps (found 18 Dec). Compared as text: YYYY-MM-DD and YYYY-MM both
+  // sort correctly against today's date in UTC.
+  const today = new Date().toISOString().slice(0, reportDate.length);
+  if (/^\d{4}-\d{2}(-\d{2})?$/.test(reportDate) && reportDate >= today) {
+    return (
+      `Error: ${reportDate} has no report yet. Apple publishes a day's report 1 to 2 days after it ends.\n\n` +
+      "Next: the AI calls sales_report again with an earlier report_date, or without it for yesterday."
+    );
+  }
 
   let tsv: string;
   try {

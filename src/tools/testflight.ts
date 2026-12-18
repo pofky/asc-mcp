@@ -2,6 +2,7 @@ import { ASCAPIError, type ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { requirePro } from "../gate.js";
 import { INTERNAL_TESTER_MANUAL } from "./testflight-setup.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 interface GroupAttrs {
   name: string;
@@ -29,6 +30,7 @@ export async function listBetaGroups(
   });
   const groups = Array.isArray(res.data) ? res.data : [res.data];
   if (!groups.length) {
+    if (!(await appExists(client, args.app_id))) return appNotFound(args.app_id);
     return "No beta groups for this app. The AI calls create_beta_group (internal: true for your own team, false for outside testers; confirm:true to create), then list_beta_groups again.";
   }
   return (

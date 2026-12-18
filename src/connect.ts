@@ -30,11 +30,11 @@ import { homedir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { clearTokenCache, getToken } from "./auth.js";
 import { discoverPrivateKey, keyIdFromPath } from "./setup.js";
+import { isIssuerId } from "./id-format.js";
 
 /** Where Apple's page shows the Issuer ID and lets you create a key. */
 export const INTEGRATIONS_URL = "https://appstoreconnect.apple.com/access/integrations/api";
 
-const ISSUER_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const KEY_FILE_RE = /^AuthKey_[A-Z0-9]{10}\.p8$/i;
 
 // Each path is computed from homedir() at call time, not at import, so a test
@@ -62,9 +62,7 @@ function envKeyPath(): string | undefined {
   return p && existsSync(expandHome(p)) && keyIdFromPath(p) ? expandHome(p) : undefined;
 }
 
-export function isIssuerId(value: string): boolean {
-  return ISSUER_RE.test(value.trim());
-}
+export { isIssuerId };
 
 interface SavedCredentials {
   issuerId?: string;

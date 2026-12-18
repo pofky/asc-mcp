@@ -1,6 +1,7 @@
 import type { ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { requirePro } from "../gate.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 interface ReviewAttributes {
   rating: number;
@@ -48,7 +49,8 @@ export async function listReviews(
   const gate = requirePro(tier, "Customer reviews", "list_reviews");
   if (gate) return gate;
 
-  const limit = Math.min(args.limit ?? 20, 100);
+  if (args.limit !== undefined && !(args.limit >= 1)) return "Error: limit must be between 1 and 100.\n\nNext: the AI calls list_reviews again with limit from 1 to 100, or without limit.";
+  const limit = Math.min(Math.floor(args.limit ?? 20), 100);
   const params: Record<string, string> = {
     "fields[customerReviews]":
       "rating,title,body,reviewerNickname,createdDate,territory",
@@ -68,10 +70,14 @@ export async function listReviews(
     params["filter[rating]"] = String(args.rating);
   }
 
-  const response = await client.get<ReviewAttributes>(
-    `/v1/apps/${args.app_id}/customerReviews`,
-    params,
-  );
+  // Apple answers a bogus app's reviews with 403, which reads as a key-role problem.
+  const response = await client
+    .get<ReviewAttributes>(`/v1/apps/${args.app_id}/customerReviews`, params)
+    .catch(async (err) => {
+      if (!(await appExists(client, args.app_id))) return null;
+      throw err;
+    });
+  if (!response) return appNotFound(args.app_id);
 
   const reviews = Array.isArray(response.data)
     ? response.data

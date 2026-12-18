@@ -110,7 +110,22 @@ function annotated(server: McpServer) {
     description: string,
     inputSchema: z.ZodRawShape,
     handler: (...a: any[]) => any,
-  ) => server.registerTool(name, { ...toolMeta(name), description, inputSchema }, handler);
+  ) => server.registerTool(name, { ...toolMeta(name), description, inputSchema: strictArgs(inputSchema) }, handler);
+}
+
+/**
+ * Unknown arguments are refused, not dropped. Dropped, a misspelled name ran
+ * the tool on its defaults: `wait_for_build` with `timeout_seconds` waited the
+ * full 30 minutes, `sales_report` with `date` read yesterday (found 18 Dec).
+ */
+function strictArgs<T extends z.ZodRawShape>(shape: T) {
+  const known = Object.keys(shape);
+  return z.strictObject(shape, {
+    error: (issue) =>
+      issue.code === "unrecognized_keys"
+        ? `Unknown argument ${issue.keys.map((k) => `"${k}"`).join(", ")}. ${known.length ? `This tool takes: ${known.join(", ")}.` : "This tool takes no arguments."}`
+        : undefined,
+  });
 }
 
 const MISSING_CREDS_MESSAGE =
@@ -444,7 +459,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       ...toolMeta("asc_start_trial"),
       description:
         `Start a free 7-day Pro trial, no credit card, unlocking all ${TOOL_COUNT} tools including the full write/control plane. Call this when a Pro tool is refused and the user wants to proceed, and also when they ask for something only a Pro tool can do (editing metadata, screenshots, builds, TestFlight, IAP, submitting, releasing, preflight, briefings, keyword or review intelligence) before you hit the refusal. Either way, ask for their email address first and never invent one. The trial activates in THIS session immediately, so you can retry the tool that was blocked without any restart. Free.`,
-      inputSchema: {
+      inputSchema: strictArgs({
         email: z
           .string()
           .describe(
@@ -454,7 +469,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
           .string()
           .optional()
           .describe("The tool whose gate prompted this, e.g. submit_for_review."),
-      },
+      }),
     },
     async (args: { email: string; tool?: string }) => {
       const text = (t: string) => ({ content: [{ type: "text" as const, text: t }] });
@@ -704,12 +719,12 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       ...toolMeta("triage_reviews"),
       description:
         "Pull recent App Store reviews and use MCP Sampling to cluster them into 3 to 5 themes with counts, representative quotes, and action buckets (bug, missing_feature, pricing, ux, content). Sampling uses your own MCP client's model, so there is no extra cost from this server. Pro feature.",
-      inputSchema: {
+      inputSchema: strictArgs({
         app_id: z.string().regex(/^\d+$/, "App ID must be numeric").describe("App Store Connect app ID"),
         rating: z.number().min(1).max(5).optional().describe("Filter by star rating (1 to 5). Omit for all."),
         limit: z.number().min(1).max(30).optional().describe("Max reviews (default 30, hard cap 30)"),
         days: z.number().min(1).max(90).optional().describe("Look-back window in days (default 30)"),
-      },
+      }),
     },
     async (args) => {
       try {
@@ -730,7 +745,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       ...toolMeta("draft_review_response"),
       description:
         "Draft a public reply to a single App Store review via MCP Sampling, in the review's locale. Uses Elicitation (if your client supports it) to ask for tone. NEVER auto-posts. Always returns a draft that you must post via App Store Connect yourself. Pro feature.",
-      inputSchema: {
+      inputSchema: strictArgs({
         app_id: z.string().regex(/^\d+$/, "App ID must be numeric").describe("App Store Connect app ID"),
         review_id: z.string().min(1).describe("Customer review ID (from list_reviews)"),
         tone: z.enum(["apologetic", "factual", "promotional", "curious"]).optional()
@@ -739,7 +754,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
           .describe("Mention that users can reach support (no phone/email, per Apple guideline 1.2)."),
         context_note: z.string().max(500).optional()
           .describe("Optional context to weave in (e.g. 'fix ships in v2.5')."),
-      },
+      }),
     },
     async (args) => {
       try {

@@ -1,6 +1,7 @@
 import { ASCAPIError, type ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { requirePro } from "../gate.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 type IAPType = "NON_CONSUMABLE" | "CONSUMABLE" | "NON_RENEWING_SUBSCRIPTION";
 type SubPeriod = "ONE_WEEK" | "ONE_MONTH" | "TWO_MONTHS" | "THREE_MONTHS" | "SIX_MONTHS" | "ONE_YEAR";
@@ -107,6 +108,10 @@ export async function createSubscription(
 
   if (args.display_name.length > NAME_LIMIT) return tooLong("create_subscription", "display_name", args.display_name.length, NAME_LIMIT);
   if (args.description.length > DESC_LIMIT) return tooLong("create_subscription", "description", args.description.length, DESC_LIMIT);
+
+  const badId = productIdProblem(args.product_id);
+  if (badId) return badId;
+  if (!(await appExists(client, args.app_id))) return appNotFound(args.app_id);
 
   // A product is a thing customers can be charged for, and it stays on the account.
   if (!args.confirm) {
@@ -385,6 +390,10 @@ export async function createIAP(
   if (args.display_name.length > NAME_LIMIT) return tooLong("create_iap", "display_name", args.display_name.length, NAME_LIMIT);
   if (args.description.length > IAP_DESC_LIMIT) return tooLong("create_iap", "description", args.description.length, IAP_DESC_LIMIT);
 
+  const badId = productIdProblem(args.product_id);
+  if (badId) return badId;
+  if (!(await appExists(client, args.app_id))) return appNotFound(args.app_id);
+
   // A product is a thing customers can be charged for, and it stays on the account.
   if (!args.confirm) {
     return `This creates the in-app purchase ${args.product_id} at $${args.price_usd} on your App Store Connect account. Nothing was changed. Re-run with confirm: true to proceed.`;
@@ -525,5 +534,18 @@ export async function createIAP(
   return (
     `In-app purchase ${args.product_id} set up${state ? ` (state ${state})` : " (Apple's state could not be read: the AI calls create_iap again with the same arguments and confirm: true to read it)"}:\n- ${steps.join("\n- ")}` +
     (next ? `\n\n${next}` : "")
+  );
+}
+
+/**
+ * Apple's rule for a product ID: letters, digits, underscores and periods, and
+ * it can never be reused once created. Checked before the confirm preview, so
+ * the preview never offers to create something Apple will refuse.
+ */
+function productIdProblem(productId: string): string | null {
+  if (/^[A-Za-z0-9_.]+$/.test(productId)) return null;
+  return (
+    `Error: "${productId}" is not a valid product ID. Apple allows only letters, digits, underscores and periods, for example com.example.app.pro_monthly. A product ID can never be reused, so pick it with care.\n\n` +
+    "Next: the AI calls the tool again with a product_id in that form."
   );
 }

@@ -105,3 +105,18 @@ describe("review_status on a trial key", () => {
     expect(paid).not.toContain("free trial");
   });
 });
+
+describe("formatReviewState", () => {
+  it("never shows a raw Apple state code for a documented state", async () => {
+    const { formatReviewState } = await import("../src/tools/review-status.js");
+    // Apple's AppStoreVersionState enum, App Store Connect API reference.
+    const documented = [
+      "ACCEPTED", "DEVELOPER_REMOVED_FROM_SALE", "DEVELOPER_REJECTED", "IN_REVIEW", "INVALID_BINARY",
+      "METADATA_REJECTED", "PENDING_APPLE_RELEASE", "PENDING_CONTRACT", "PENDING_DEVELOPER_RELEASE",
+      "PREPARE_FOR_SUBMISSION", "PROCESSING_FOR_APP_STORE", "READY_FOR_DISTRIBUTION", "READY_FOR_REVIEW",
+      "READY_FOR_SALE", "REJECTED", "REMOVED_FROM_SALE", "REPLACED_WITH_NEW_VERSION",
+      "WAITING_FOR_EXPORT_COMPLIANCE", "WAITING_FOR_REVIEW", "NOT_APPLICABLE",
+    ];
+    for (const state of documented) expect(formatReviewState(state)).not.toBe(state);
+  });
+});

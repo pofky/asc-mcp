@@ -1,3 +1,4 @@
+import { generateKeyPairSync } from "node:crypto";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -95,7 +96,7 @@ describe("asc_setup_check on a 5xx", () => {
   beforeEach(() => {
     const dir = mkdtempSync(join(tmpdir(), "asc-status-"));
     const key = join(dir, "AuthKey_ABCDE12345.p8");
-    writeFileSync(key, "x");
+    writeFileSync(key, generateKeyPairSync("ec", { namedCurve: "P-256" }).privateKey.export({ type: "pkcs8", format: "pem" }));
     process.env.ASC_KEY_ID = "ABCDE12345";
     process.env.ASC_ISSUER_ID = "00000000-0000-0000-0000-000000000000";
     process.env.ASC_PRIVATE_KEY_PATH = key;

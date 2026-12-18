@@ -306,6 +306,19 @@ describe("the defects the old tool had", () => {
     expect(out).toContain("expired");
   });
 
+  it("an expired build on a version already in the review queue warns, never tells the user to pull the submission", async () => {
+    for (const state of ["WAITING_FOR_REVIEW", "IN_REVIEW"]) {
+      const apple = clean();
+      apple.set(`/v1/apps/${APP}/appStoreVersions`, { data: [version(VERSION, "IOS", "2.0", state)] });
+      apple.set(`/v1/appStoreVersions/${VERSION}/build`, build({ expired: true }));
+      apple.set(`/v1/builds/${BUILD}`, { data: { id: BUILD }, included: [] });
+      const out = await run(apple);
+      expect(out).not.toMatch(/Upload a new one/);
+      expect(out).toMatch(/WARN\s+build\.attached/);
+      expect(out).toContain("already submitted");
+    }
+  });
+
   it("unanswered export compliance fails, which the old check never looked at", async () => {
     const apple = clean();
     apple.set(`/v1/appStoreVersions/${VERSION}/build`, build({ usesNonExemptEncryption: null }));

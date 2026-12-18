@@ -92,7 +92,7 @@ describe("init --write with a server Claude Code keeps under a project", () => {
     writeFileSync(path, JSON.stringify({ projects: { "/p": { mcpServers: { other: { command: "node" } } } } }));
     writeServerBlock(path, { ASC_ISSUER_ID: "new" });
     const after = JSON.parse(readFileSync(path, "utf8"));
-    expect(after.mcpServers["appstore-connect"].env).toEqual({ ASC_ISSUER_ID: "new" });
+    expect(after.mcpServers["asc-mcp"].env).toEqual({ ASC_ISSUER_ID: "new" });
     expect(after.projects["/p"].mcpServers.other.env).toBeUndefined();
   });
 });

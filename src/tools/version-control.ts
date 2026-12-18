@@ -2,6 +2,7 @@ import { ASCAPIError, type ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { requirePro } from "../gate.js";
 import { pickEditableVersion } from "../editable.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 interface VersionAttrs {
   versionString: string;
@@ -48,6 +49,16 @@ export async function createVersion(
   // until someone notices. Found by calling every tool on a live app to see
   // what happens, which created a 99.9.9 on a shipping app that could not then
   // be removed.
+  // Checked before the preview, so the preview never offers confirm for a call
+  // that can only fail (found 18 Dec: "abc" on a nonexistent app was offered).
+  if (!/^\d+(\.\d+){0,2}$/.test(args.version_string.trim())) {
+    return (
+      `Error: "${args.version_string}" is not a version number. Apple takes one to three numbers joined by dots, like 2, 2.1 or 2.1.3, and it must be higher than the live version.\n\n` +
+      "Next: the AI reads the live version with app_details, then calls create_version again with the next number."
+    );
+  }
+  if (!(await appExists(client, args.app_id))) return appNotFound(args.app_id);
+
   if (!args.confirm) {
     return (
       `This creates version ${args.version_string} on app ${args.app_id}, on the real App Store Connect record.\n\n` +
@@ -310,6 +321,7 @@ export async function cancelSubmission(
   });
   const open = (Array.isArray(res.data) ? res.data : [res.data]).filter(Boolean);
   if (open.length === 0) {
+    if (!(await appExists(client, args.app_id))) return appNotFound(args.app_id);
     return "There is no submission waiting for or in review, so there is nothing to withdraw. review_status shows where the version stands.";
   }
   if (open.length > 1 && !args.platform) {

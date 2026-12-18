@@ -14,6 +14,7 @@ import type { ASCClient } from "../client.js";
 import type { Tier } from "../types.js";
 import { sample, MODEL_HINTS } from "../sampling.js";
 import { requirePro } from "../gate.js";
+import { appExists, appNotFound } from "./app-exists.js";
 
 interface ReviewAttributes {
   rating: number;
@@ -86,10 +87,13 @@ export async function triageReviews(
     params["filter[rating]"] = String(args.rating);
   }
 
-  const response = await client.get<ReviewAttributes>(
-    `/v1/apps/${args.app_id}/customerReviews`,
-    params,
-  );
+  // Apple answers a bogus app's reviews with 403, which reads as a key-role problem.
+  const response = await client
+    .get<ReviewAttributes>(`/v1/apps/${args.app_id}/customerReviews`, params)
+    .catch(async (err) => {
+      if (!(await appExists(client, args.app_id))) throw new Error(appNotFound(args.app_id));
+      throw err;
+    });
 
   const reviews = Array.isArray(response.data) ? response.data : [response.data];
   const total = reviews.length;
