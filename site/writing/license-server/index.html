@@ -161,7 +161,7 @@ pre code{overflow-wrap:normal}
 <article>
 <div class="wrap narrow">
 
-<p>I sell an MCP server. It is $9 a month (a $49 yearly plan came later), it had a seven-day trial you start from inside your coding agent (since 17 December 2026 the trial covers one full release), and the licensing runs on a Cloudflare Worker with a D1 table of about eight rows. That is the entire system. It is as small as a billing integration gets, and it has still found seven distinct ways to revoke access from people who were paying.</p>
+<p>I sell an MCP server. It is $9 a month (a $49 yearly plan came later), it has a seven-day trial you start from inside your coding agent, and the licensing runs on a Cloudflare Worker with a D1 table of about eight rows. That is the entire system. It is as small as a billing integration gets, and it has still found seven distinct ways to revoke access from people who were paying.</p>
 
 <p>The decision logic now lives in one file, <a href="https://github.com/pofky/asc-mcp/blob/master/license-worker/src/logic.ts">license-worker/src/logic.ts</a>, and every branch in it carries a comment saying which incident put it there. What follows is that file in prose. If you are about to charge for a piece of software, you will meet most of these.</p>
 
@@ -300,7 +300,7 @@ if (now &lt;= expiry + grace) -> usable, in grace  // 21 days, as long as Polar 
 
 <div class="cta">
 <h3>Two things, if this was useful</h3>
-<p>The product this paid for is <a href="/#pricing">asc-mcp</a>: 45 tools that drive App Store Connect from your coding agent, with a free trial for one full release that you start from inside the agent with no card. Six tools work without a license, three of those without any Apple credentials at all.</p>
+<p>The product this paid for is <a href="/#pricing">asc-mcp</a>: 45 tools that drive App Store Connect from your coding agent, with a seven-day trial you start from inside the agent with no card. Six tools work without a license, three of those without any Apple credentials at all.</p>
 <p>And if you sell an MCP server yourself: the parts above that are not App Store specific are the license lifecycle, and I have been asked whether they should be a package. If you want that, <a href="https://github.com/pofky/asc-mcp/issues/new?title=MCP%20licensing%20package&amp;body=I%20sell%20(or%20want%20to%20sell)%20an%20MCP%20server.%20Here%20is%20what%20I%20would%20need%3A">say so on the repo</a>. I would rather build it for someone specific than guess.</p>
 </div>
 

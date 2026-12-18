@@ -19,7 +19,7 @@ const TOOL_META = {
   // Orientation and license
   asc_setup_check: ["Check setup and connection", "read"],
   asc_guide: ["Get the playbook for a release task", "read"],
-  asc_start_trial: ["Start a free Pro trial for one release", "write"],
+  asc_start_trial: ["Start a free 7-day Pro trial", "write"],
 
   // Reading the account
   list_apps: ["List apps", "read"],

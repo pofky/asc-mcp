@@ -28,36 +28,11 @@ export const CHECKOUT_URL =
 export const PRO_PRICE = "$9 a month or $49 a year (VAT included; in the US, Canada and India sales tax is added at checkout)";
 
 /**
- * The longest a self-served in-agent trial can last.
- *
- * Until 1.15 a trial was 7 days. Fifteen trials converted one (Aug to Dec
- * 2026): an indie developer ships about once a month, so a week often ended
- * before the first submission, and the trial ran out with nothing shipped. Since
- * 1.15 the trial covers one release: it lasts until `TRIAL_AFTER_SUBMIT_DAYS`
- * after the first successful `submit_for_review`, and never longer than this.
- * Thirty days fits one monthly release cycle, which is the cadence above.
+ * How long a self-served in-agent trial lasts. A one-release trial (until 7
+ * days after the first submission, 30 at most) was built on 17 Dec 2026 and
+ * held back by the owner on 18 Dec; see tasks/0010.
  */
-export const TRIAL_DAYS = 30;
-
-/**
- * Once a trial has submitted a version, the days it keeps for that release:
- * Apple's review (usually one to two days), one rejection and resubmit, then
- * `release_version`. A judgement from App Review's published turnaround.
- */
-export const TRIAL_AFTER_SUBMIT_DAYS = 7;
-
-/**
- * The new expiry for a trial that has just submitted a release: the earlier of
- * its current expiry and `TRIAL_AFTER_SUBMIT_DAYS` from now. Never extends.
- */
-export function trialExpiryAfterSubmit(current: string | null, now: Date): string {
-  const after = now.getTime() + TRIAL_AFTER_SUBMIT_DAYS * 24 * 60 * 60 * 1000;
-  // SQLite's datetime() shape has no zone and means UTC; without the Z, Date
-  // reads it as local time and the trial ends hours off.
-  const iso = current ? current.replace(" ", "T") : "";
-  const end = iso ? new Date(/(Z|[+-]\d\d:?\d\d)$/.test(iso) ? iso : `${iso}Z`).getTime() : NaN;
-  return new Date(Number.isNaN(end) ? after : Math.min(end, after)).toISOString();
-}
+export const TRIAL_DAYS = 7;
 
 /**
  * A tool name is echoed into an analytics row and into the checkout URL's
@@ -449,11 +424,11 @@ export function pickLookupRow(rows: LookupRow[], now: Date): LookupRow | null {
 /**
  * How long after a trial starts a purchase still counts as that trial's. /trial
  * cannot verify the address, so without a limit a trial started on someone else's
- * address would ride any purchase they ever made. The longest trial, the mail the
- * day after, and two weeks to act on it; row 82 converted on day 6. A later buyer is not
+ * address would ride any purchase they ever made. Seven days of trial, the mail the
+ * day after, and a week to act on it; row 82 converted on day 6. A later buyer is not
  * stranded: the gate tells them asc_start_trial mails their paid key.
  */
-const TRIAL_TO_PURCHASE_DAYS = TRIAL_DAYS + 14;
+const TRIAL_TO_PURCHASE_DAYS = 14;
 
 export const TRIAL_SUBSCRIPTION_SQL = `SELECT p.key, p.tier, p.active, p.expires_at, p.source,
             p.canceled_at, p.revoked_at
@@ -872,13 +847,13 @@ export function trialEmailContent(
 
   const html = `
     <div style="font-family:-apple-system,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1a1a2e">
-      <h1 style="font-size:20px">Your asc-mcp Pro trial: one release, free</h1>
-      <p>All 45 tools are unlocked on this key for one full release. It runs until ${TRIAL_AFTER_SUBMIT_DAYS} days after you first submit a version to App Review, and no later than <strong>${escapeHtml(ends)}</strong>. No card, nothing to cancel.</p>
+      <h1 style="font-size:20px">Your ${TRIAL_DAYS}-day asc-mcp Pro trial</h1>
+      <p>All 45 tools are unlocked on this key until <strong>${escapeHtml(ends)}</strong>. No card, nothing to cancel.</p>
       <div style="background:#f4f4fb;border:1px solid #ddd;border-radius:8px;padding:16px;font-family:monospace;font-size:18px;letter-spacing:1px;text-align:center">${safeKey}</div>
       <p>Your agent usually writes this into your MCP config for you, and tells you when it could not. Here it is either way, for a second machine or to paste in yourself:</p>
       <pre style="background:#f4f4fb;border-radius:8px;padding:14px;overflow-x:auto;font-size:13px">${configSnippet(safeKey)}</pre>
       <p>If your <code>.p8</code> is in <code>~/.appstoreconnect/private_keys/</code>, that block is complete once you fill in your Issuer ID. If the key lives somewhere else, add <code>ASC_PRIVATE_KEY_PATH</code> to the same env block. On Claude for macOS or Windows there is no config file: paste the key into the extension's own License key field.</p>
-      <p><strong>Worth trying first:</strong> ask your agent to run a release preflight on the app you ship next. Then let it take that release all the way to App Review.</p>
+      <p><strong>Worth trying first:</strong> ask your agent to run a release preflight on the app you ship next, or to give you a morning briefing across all of your apps.</p>
       <p>When the trial ends, Pro is ${PRO_PRICE}: <a href="${checkout}">subscribe here</a>. Cancel any time.</p>
       <p style="color:#666;font-size:14px">Lost this key? Retrieve it any time at <a href="${KEY_PAGE_URL}">the license page</a>.</p>
       <p style="color:#666;font-size:14px">Hit a bug, or something did not work? Just reply to this email. A person reads it.</p>
@@ -886,10 +861,9 @@ export function trialEmailContent(
     </div>`;
 
   const text = [
-    "Your asc-mcp Pro trial: one release, free",
+    `Your ${TRIAL_DAYS}-day asc-mcp Pro trial`,
     "",
-    `All 45 tools are unlocked on this key for one full release. It runs until ${TRIAL_AFTER_SUBMIT_DAYS} days after`,
-    `you first submit a version to App Review, and no later than ${ends}. No card, nothing to cancel.`,
+    `All 45 tools are unlocked on this key until ${ends}. No card, nothing to cancel.`,
     "",
     `  ${key}`,
     "",
@@ -903,8 +877,8 @@ export function trialEmailContent(
     "block. On Claude for macOS or Windows there is no config file: paste the key into the",
     "extension's own License key field.",
     "",
-    "Worth trying first: ask your agent to run a release preflight on the app you ship next.",
-    "Then let it take that release all the way to App Review.",
+    "Worth trying first: ask your agent to run a release preflight on the app you ship next,",
+    "or to give you a morning briefing across all of your apps.",
     "",
     `When the trial ends, Pro is ${PRO_PRICE}, cancel any time: ${checkout}`,
     `Lost this key? Retrieve it any time at ${KEY_PAGE_URL}`,
@@ -915,7 +889,7 @@ export function trialEmailContent(
     `To get neither: ${optOutText}.`,
   ].join("\n");
 
-  return { subject: "Your asc-mcp Pro trial key: one release, free", html, text };
+  return { subject: `Your ${TRIAL_DAYS}-day asc-mcp Pro trial key`, html, text };
 }
 
 /** The paid license email, sent on a subscription and on a key lookup. */
@@ -1155,7 +1129,7 @@ export function trialLapsedEmailContent(
   const html = `
     <div style="font-family:-apple-system,system-ui,sans-serif;max-width:560px;margin:0 auto;color:#1a1a2e">
       <h1 style="font-size:20px">Your asc-mcp trial has ended</h1>
-      <p>Your free release is over. <code>list_apps</code>, <code>app_details</code> and <code>review_status</code> still work on the same key and always will. Everything that writes to App Store Connect, and the intelligence tools, now refuse.</p>
+      <p>Your 7 days are up. <code>list_apps</code>, <code>app_details</code> and <code>review_status</code> still work on the same key and always will. Everything that writes to App Store Connect, and the intelligence tools, now refuse.</p>
       <p>Pro is ${PRO_PRICE}, cancel any time: <a href="${checkout}">subscribe here</a>. You get a new key by email in seconds; swap it into the same <code>ASC_LICENSE_KEY</code> line and nothing else changes.</p>
       <p><strong>If you decided against it, that is useful to me.</strong> Reply with one line saying why: it did not do what you needed, it broke, it is too expensive, you ship too rarely to care. I read every reply, and that answer is worth more than the subscription.</p>
       <p style="color:#666;font-size:14px">This is the last automated email about the trial.</p>
@@ -1165,7 +1139,7 @@ export function trialLapsedEmailContent(
   const text = [
     "Your asc-mcp trial has ended",
     "",
-    "Your free release is over. list_apps, app_details and review_status still work on the same key",
+    "Your 7 days are up. list_apps, app_details and review_status still work on the same key",
     "and always will. Everything that writes to App Store Connect, and the intelligence tools,",
     "now refuse.",
     "",

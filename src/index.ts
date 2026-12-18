@@ -6,7 +6,7 @@ import { z } from "zod";
 import { ASCClient } from "./client.js";
 import { explainErrorLive } from "./errors.js";
 import { LICENSE_API_URL, validateLicense, clearLicenseCache, lastLicenseStatus, saveLicenseKey, savedLicenseKey, savedLicenseKeyPath } from "./license.js";
-import { requestTrial, withTrialSubmissionNote } from "./trial.js";
+import { requestTrial } from "./trial.js";
 import { registerPrompts } from "./prompts.js";
 import { installSkill, uninstallSkill } from "./skill-installer.js";
 import type { ASCConfig, Tier } from "./types.js";
@@ -46,7 +46,7 @@ import { runDoctor, formatDoctor, trialDaysLeft } from "./doctor.js";
 import { discoverPrivateKey, keyIdFromPath, runInit, parseInitArgs, injectLicenseKey } from "./setup.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PRO_PRICE, trialSubmittedNote, TRIAL_TERMS, TRIAL_AFTER_SUBMIT_DAYS, TRIAL_MAX_DAYS, UPGRADE_URL, takePreviewNotice, previewScope, previewReplyKind, EMPTY_PREVIEW_NOTE } from "./gate.js";
+import { PRO_PRICE, TRIAL_TERMS, UPGRADE_URL, takePreviewNotice, previewScope, previewReplyKind, EMPTY_PREVIEW_NOTE } from "./gate.js";
 import { BASE_INSTRUCTIONS, instructionsFor } from "./instructions.js";
 import { toolMeta, TOOL_COUNT, type ToolName, type SetupOnlyToolName } from "./tool-meta.js";
 import { connectAccount, loadSavedCredentials, INTEGRATIONS_URL } from "./connect.js";
@@ -443,7 +443,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
     {
       ...toolMeta("asc_start_trial"),
       description:
-        `Start a free Pro trial for one full release (until ${TRIAL_AFTER_SUBMIT_DAYS} days after the first submit_for_review, ${TRIAL_MAX_DAYS} days at most), no credit card, unlocking all ${TOOL_COUNT} tools including the full write/control plane. Call this when a Pro tool is refused and the user wants to proceed, and also when they ask for something only a Pro tool can do (editing metadata, screenshots, builds, TestFlight, IAP, submitting, releasing, preflight, briefings, keyword or review intelligence) before you hit the refusal. Either way, ask for their email address first and never invent one. The trial activates in THIS session immediately, so you can retry the tool that was blocked without any restart. Free.`,
+        `Start a free 7-day Pro trial, no credit card, unlocking all ${TOOL_COUNT} tools including the full write/control plane. Call this when a Pro tool is refused and the user wants to proceed, and also when they ask for something only a Pro tool can do (editing metadata, screenshots, builds, TestFlight, IAP, submitting, releasing, preflight, briefings, keyword or review intelligence) before you hit the refusal. Either way, ask for their email address first and never invent one. The trial activates in THIS session immediately, so you can retry the tool that was blocked without any restart. Free.`,
       inputSchema: {
         email: z
           .string()
@@ -556,7 +556,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
               "You already subscribed, so this is your paid license key, not a trial."
             : result.already_started
               ? `Trial already running: ${result.days_remaining} day(s) left.`
-              : `Pro trial started: one full release, free. No card, nothing to cancel. It runs until ${TRIAL_AFTER_SUBMIT_DAYS} days after your first submit_for_review, and ${result.days_remaining} day(s) at most.`,
+              : `Pro trial started. ${result.days_remaining} day(s), no card, nothing to cancel.`,
           "",
           `License key: ${result.key}`,
           persistence,
@@ -791,13 +791,7 @@ function registerFullTools(server: McpServer, config: ASCConfig, initialTier: Ti
       platform: z.enum(["IOS", "MAC_OS", "TV_OS", "VISION_OS"]).optional().describe("Platform (default IOS)"),
       confirm: z.boolean().optional().describe("Must be true to actually submit to App Review."),
     },
-    safe(async (args) => {
-      const body = await submitForReview(client, args, tier);
-      // A trial covers one release. Its first successful submission is when the
-      // trial's last days start, and the one moment the product has just proved
-      // itself, so the price is said there, once. A paid key is untouched.
-      return withTrialSubmissionNote(body, process.env.ASC_LICENSE_KEY);
-    }),
+    safe((args) => submitForReview(client, args, tier)),
   );
 
   tool(

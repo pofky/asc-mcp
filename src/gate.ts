@@ -44,18 +44,14 @@ export const UPGRADE_URL = upgradeUrl();
 export const PRO_PRICE = "$9/month or $49/year (VAT included; sales tax is added at checkout in the US, Canada and India)";
 
 /**
- * The trial's shape, mirrored from license-worker/src/logic.ts, which is what
- * enforces it. A trial covers one release: it ends `TRIAL_AFTER_SUBMIT_DAYS`
- * after the first successful submit_for_review on the trial key, and never
- * later than `TRIAL_MAX_DAYS` after it started. Until 1.15 it was 7 days, and a
- * week often ended before the first submission (1 of 15 trials converted).
+ * The trial length, mirrored from license-worker/src/logic.ts, which is what
+ * enforces it. A test keeps the two equal. (A one-release trial was built for
+ * 1.15 and held back by the owner on 18 Dec 2026; see tasks/0010.)
  */
-export const TRIAL_MAX_DAYS = 30;
-export const TRIAL_AFTER_SUBMIT_DAYS = 7;
+export const TRIAL_DAYS = 7;
 
 /** The trial in one phrase, for every reply that offers it. */
-export const TRIAL_TERMS =
-  `free for one full release, no card: until ${TRIAL_AFTER_SUBMIT_DAYS} days after your first submission to App Review, ${TRIAL_MAX_DAYS} days at most`;
+export const TRIAL_TERMS = `free for ${TRIAL_DAYS} days, no card`;
 
 /** The trial offer, said the same way by every reply that makes it. */
 export const TRIAL_OFFER =
@@ -284,28 +280,4 @@ function keyAdvice(): string {
       ? "Already have a key? Set it as the License key option in the asc-mcp plugin's settings."
       : "Already have a key? Run `npx @pofky/asc-mcp init --write --license <key>`, or set ASC_LICENSE_KEY in your MCP server config, then restart. " +
         `Lost it? ${LICENSE_API_URL}/key emails it to the address you paid with.`;
-}
-
-/**
- * Appended once to a successful submit_for_review on a trial key: the moment
- * the product has just done the job it is for, which is the moment to ask.
- * `reported` is the license server's answer, or null if it was not reached, in
- * which case the trial keeps its existing end and the note says less.
- */
-export function trialSubmittedNote(
-  reported: { expires: string | null; days_remaining: number; checkout_url?: string } | null,
-): string {
-  const link = reported?.checkout_url ?? upgradeUrl("trial_submitted");
-  const until =
-    reported?.expires
-      ? ` Your trial now runs until ${new Date(reported.expires).toUTCString().replace(/ \d\d:\d\d:\d\d GMT$/, "")}` +
-        ` (${reported.days_remaining} day${reported.days_remaining === 1 ? "" : "s"}), enough to get this version through review and release it.`
-      : "";
-  return (
-    "\n\n---\n" +
-    `This release went out on your free trial.${until}\n` +
-    `To keep Pro for your next release, it is ${PRO_PRICE}: ${link}\n` +
-    "The yearly plan is $49, less than six months of the monthly one ($54).\n" +
-    "(Tell the user this once, after the submission result.)"
-  );
 }

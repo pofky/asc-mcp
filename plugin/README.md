@@ -35,7 +35,7 @@ Tools that only read are marked read-only. Every tool that changes something in 
 
 ## Free and Pro
 
-Six tools are free: setup check, guide, list apps, app details, review status and starting a trial. The Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total on your machine with no license, as a preview. The rest need Pro, which is $9 a month or $49 a year through Polar, plus any tax Polar adds at checkout, billed until you cancel. `asc_start_trial` gives Pro free for one full release (until 7 days after the first submission to App Review, 30 days at most) with no card, once per Apple developer account, and needs an email address. When the trial ends the server goes back to the six free tools and nothing is charged. A tool that needs Pro says so when called and does nothing else.
+Six tools are free: setup check, guide, list apps, app details, review status and starting a trial. The Pro tools that only read (reviews, sales, builds, TestFlight groups, preflight, briefing, keywords, competitors, metadata diff, release notes) also work 5 times in total on your machine with no license, as a preview. The rest need Pro, which is $9 a month or $49 a year through Polar, plus any tax Polar adds at checkout, billed until you cancel. `asc_start_trial` gives Pro free for 7 days with no card, once per Apple developer account, and needs an email address. When the trial ends the server goes back to the six free tools and nothing is charged. A tool that needs Pro says so when called and does nothing else.
 
 ## What this plugin runs and sends
 

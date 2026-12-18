@@ -116,7 +116,7 @@ const manifest = {
     asc_license_key: {
       type: "string",
       title: "License key (optional)",
-      description: "Leave empty, then ask your agent for a free trial: your first release is free",
+      description: "Leave empty, then ask your agent for a free 7-day trial",
       sensitive: true,
       required: false,
     },

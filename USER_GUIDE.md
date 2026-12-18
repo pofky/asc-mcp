@@ -35,7 +35,7 @@ Steps:
 
 Manual interruptions you must do yourself:
 - MANUAL: generating the API key and downloading the .p8 is a one-time App Store Connect website action. The .p8 cannot be re-downloaded; if lost, revoke and make a new one.
-- Free with no time limit: three read tools (list_apps, app_details, review_status), plus asc_setup_check, asc_guide and asc_start_trial. Most Pro tools that only read work 5 times in total as a preview. The write, control and intelligence tools need Pro. To unlock all of them, call `asc_start_trial` with the user's email: free for one full release, no card: until 7 days after your first submission to App Review, 30 days at most, and it takes effect in the running session with no restart. After that it is $9/month or $49/year (VAT included; sales tax is added at checkout in the US, Canada and India) (ASC_LICENSE_KEY).
+- Free with no time limit: three read tools (list_apps, app_details, review_status), plus asc_setup_check, asc_guide and asc_start_trial. Most Pro tools that only read work 5 times in total as a preview. The write, control and intelligence tools need Pro. To unlock all of them, call `asc_start_trial` with the user's email: free for 7 days, no card, and it takes effect in the running session with no restart. After that it is $9/month or $49/year (VAT included; sales tax is added at checkout in the US, Canada and India) (ASC_LICENSE_KEY).
 
 ---
 

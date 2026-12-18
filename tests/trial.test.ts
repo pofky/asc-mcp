@@ -17,10 +17,9 @@ import {
   verifyDeleteToken,
   DELETE_TOKEN_TTL_MS,
   timingSafeEqual,
-  TRIAL_AFTER_SUBMIT_DAYS as WORKER_TRIAL_AFTER_SUBMIT_DAYS,
 } from "../license-worker/src/logic.js";
-import { fingerprintIssuer, requestTrial, reportTrialSubmission, withTrialSubmissionNote, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
-import { requirePro, upgradeUrl, CHECKOUT_URL, TRIAL_MAX_DAYS, TRIAL_AFTER_SUBMIT_DAYS, trialSubmittedNote } from "../src/gate.js";
+import { fingerprintIssuer, requestTrial, TRIAL_FINGERPRINT_SALT } from "../src/trial.js";
+import { requirePro, upgradeUrl, CHECKOUT_URL, TRIAL_DAYS as CLIENT_TRIAL_DAYS } from "../src/gate.js";
 import { validateLicense, clearLicenseCache } from "../src/license.js";
 import { injectLicenseKey, writeServerBlock } from "../src/setup.js";
 
@@ -62,10 +61,9 @@ describe("trial expiry arithmetic", () => {
   const now = new Date("2026-08-06T12:00:00.000Z");
 
   it("expires exactly TRIAL_DAYS out, the cap the client states", () => {
-    expect(trialExpiry(now)).toBe(new Date(now.getTime() + TRIAL_MAX_DAYS * 86_400_000).toISOString());
+    expect(trialExpiry(now)).toBe(new Date(now.getTime() + CLIENT_TRIAL_DAYS * 86_400_000).toISOString());
     // The worker enforces the trial; the client describes it. One number each side.
-    expect(TRIAL_DAYS).toBe(TRIAL_MAX_DAYS);
-    expect(WORKER_TRIAL_AFTER_SUBMIT_DAYS).toBe(TRIAL_AFTER_SUBMIT_DAYS);
+    expect(TRIAL_DAYS).toBe(CLIENT_TRIAL_DAYS);
   });
 
   it("reports whole days remaining and never goes negative", () => {
@@ -421,7 +419,7 @@ describe("the gate adapts to a trial that has already been spent", () => {
   it("offers the trial to someone who has never had one", () => {
     clearLicenseCache();
     const msg = requirePro("free", "Submitting for review", "submit_for_review")!;
-    expect(msg).toContain("free for one full release");
+    expect(msg).toContain("free for 7 days");
     expect(msg).not.toContain("has ended");
   });
 
@@ -653,95 +651,5 @@ describe("the client's offline renewal grace matches the worker", () => {
     const src = readFileSync(new URL("../src/license.ts", import.meta.url), "utf8");
     const m = src.match(/const RENEWAL_GRACE_MS = (\d+) \*/);
     expect(Number(m?.[1])).toBe(GRACE_DAYS);
-  });
-});
-
-describe("a trial's first submission", () => {
-  const realFetch = globalThis.fetch;
-  afterEach(() => {
-    globalThis.fetch = realFetch;
-  });
-
-  it("sends only the key to /trial/submitted and reads the new end", async () => {
-    let sent: { url: string; body: unknown } | null = null;
-    globalThis.fetch = (async (url: string, init: RequestInit) => {
-      sent = { url, body: JSON.parse(String(init.body)) };
-      return new Response(
-        JSON.stringify({ ok: true, expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" }),
-        { status: 200 },
-      );
-    }) as never;
-    const r = await reportTrialSubmission("ASC-TRIAL", "https://worker.test");
-    expect(sent).toEqual({ url: "https://worker.test/trial/submitted", body: { key: "ASC-TRIAL" } });
-    expect(r).toEqual({ expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" });
-  });
-
-  it("never throws: an outage or a refusal is null", async () => {
-    globalThis.fetch = (async () => {
-      throw new Error("offline");
-    }) as never;
-    expect(await reportTrialSubmission("ASC-TRIAL", "https://worker.test")).toBeNull();
-    globalThis.fetch = (async () => new Response(JSON.stringify({ ok: false, error: "not_trial" }), { status: 200 })) as never;
-    expect(await reportTrialSubmission("ASC-PAID", "https://worker.test")).toBeNull();
-  });
-
-  it("asks once, with the new end date and both prices", () => {
-    const note = trialSubmittedNote({ expires: "2026-12-24T10:00:00.000Z", days_remaining: 7, checkout_url: "https://buy.example/x" });
-    expect(note).toContain("This release went out on your free trial.");
-    expect(note).toContain("Thu, 24 Dec 2026 (7 days)");
-    expect(note).toContain("$9/month or $49/year");
-    expect(note).toContain("https://buy.example/x");
-  });
-
-  it("still names the price when the license server was not reached", () => {
-    const note = trialSubmittedNote(null);
-    expect(note).not.toContain("now runs until");
-    expect(note).toContain(upgradeUrl("trial_submitted"));
-  });
-});
-
-describe("submit_for_review on a trial key", () => {
-  const SUBMITTED = "Submitted version 1.2 to App Review.";
-  const reported = { expires: "2026-12-24T10:00:00.000Z", days_remaining: 7 };
-
-  function deps(initial: { trial?: boolean } | null) {
-    let status: { valid: boolean; tier: "pro"; trial?: boolean } | null = initial ? { valid: true, tier: "pro", ...initial } : null;
-    const calls: string[] = [];
-    return {
-      calls,
-      d: {
-        status: () => status as never,
-        validate: async () => {
-          calls.push("validate");
-          status = { valid: true, tier: "pro", trial: true };
-          return "pro" as const;
-        },
-        report: async () => {
-          calls.push("report");
-          return reported;
-        },
-      },
-    };
-  }
-
-  it("reports a trial started in this same session, whose status cache is empty", async () => {
-    const { d, calls } = deps(null);
-    const out = await withTrialSubmissionNote(SUBMITTED, "ASC-TRIAL", d);
-    expect(calls).toEqual(["validate", "report", "validate"]);
-    expect(out).toContain("This release went out on your free trial.");
-  });
-
-  it("leaves a paid key's reply untouched", async () => {
-    const { d, calls } = deps({});
-    expect(await withTrialSubmissionNote(SUBMITTED, "ASC-PAID", d)).toBe(SUBMITTED);
-    expect(calls).toEqual([]);
-  });
-
-  it("adds nothing to a submission that did not happen", async () => {
-    const { d, calls } = deps({ trial: true });
-    const refused = "No editable version to submit.";
-    expect(await withTrialSubmissionNote(refused, "ASC-TRIAL", d)).toBe(refused);
-    expect(await withTrialSubmissionNote(SUBMITTED, undefined, d)).toBe(SUBMITTED);
-    expect(calls).toEqual([]);
   });
 });

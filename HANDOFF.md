@@ -4,13 +4,14 @@ Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce
 
 ## Where things stand
 
-**17-18 Dec: 1.15.0 built and tested, waiting on one operator command.** Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted on a 7-day clock, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`, operator approved in chat 17 Dec.
+**17-18 Dec: 1.15.0 built and tested, waiting on one operator command.** Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`.
 
-- **Built (branch):** trial covers one release (until 7 days after first successful `submit_for_review`, 30 days max; worker `POST /trial/submitted`, migration 0005); paywall leads with the trial, one counted link; post-submission note with both prices; $49/year plan copy; lapsed payers sent to `/key`; README opening rewritten; site hero, "Three things to ask", pricing card, comparison re-read 17 Dec with a telemetry column; privacy discloses Brevo tracking (C-2), new field, auto-renewal; FLOWS F4/F7.
-- **Verified:** client 789/789, worker 152/152 on the final tree, tsc clean; flow_verify PASS (local site, 375/320/1280, links, console); legal review findings all applied; correctness review found the same-session trial never reported its submission, fixed and tested.
-- **Not done, blocked:** the prod guard refuses agent writes to the live Polar API, so the yearly product does not exist yet. **Ship = the one line in `launch/ship-1.15.0.txt`** (merge, push, `launch/polar-yearly-plan.sh`, D1 migration 0005, worker deploy, terms check, `npm run release -- 1.15.0`, which stops for the npm 2FA link). Then by hand: tag push, `gh release` with the .mcpb, `wrangler pages deploy site --project-name asc-mcp --branch master`, IndexNow, Glama sync. The site and README name $49/year, so they ship only after the Polar script.
-- **Brevo open/click tracking still on.** Disclosed now; turning it off is a Brevo dashboard setting (Transactional, Settings, Tracking).
-- **Read on 2027-03-17:** trials, `trial_submitted` intents, yearly vs monthly orders. Fewer than 2 new paid customers by then: maintenance mode (PRD 0010 section 4).
+- **Built (branch):** trial-first paywall with one counted link; $49/year plan next to $9/month; lapsed payers sent to `/key`; README opening rewritten; site hero, "Three things to ask", pricing card, comparison re-read 17 Dec with a telemetry column; privacy discloses Brevo tracking (C-2) and auto-renewal; FLOWS F4/F7.
+- **Retraction, 18 Dec:** a one-release trial (until 7 days after first submission, 30 max) was built and tested, then the owner chose to keep the 7-day trial "for some bit". It is removed from code and copy (PRD 0010 amendment A1); the design lives in commits 24ea2d2 to 4960e3c. Unsolved if revisited: website submissions are invisible to the client.
+- **Verified:** client 782/782, worker 142/142 on the 7-day tree, tsc clean.
+- **Not done, blocked:** the prod guard refuses agent writes to the live Polar API, so the yearly product does not exist yet. **Ship = the one line in `launch/ship-1.15.0.txt`** (merge, push, `launch/polar-yearly-plan.sh`, worker deploy, terms check, `npm run release -- 1.15.0`, which stops for the npm 2FA link). Then by hand: tag push, `gh release` with the .mcpb, `wrangler pages deploy site --project-name asc-mcp --branch master`, IndexNow, Glama sync. The site and README name $49/year, so they ship only after the Polar script.
+- **Brevo open/click tracking still on.** Disclosed now; turning it off is a Brevo dashboard setting.
+- **Read on 2027-03-17:** trials, yearly vs monthly orders. Fewer than 2 new paid customers by then: maintenance mode.
 
 ## Earlier: 9 Dec
 

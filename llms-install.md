@@ -44,7 +44,7 @@ Call `asc_setup_check`. It should report the key, the Issuer ID and a live conne
 
 ## Free and Pro
 
-Six tools are free with no time limit. Pro unlocks the rest. If the user wants it, call `asc_start_trial` with the email address the user gives you. That starts a free trial for one full release with no card, in the same session: it ends 7 days after the first submission to App Review, or after 30 days. After the trial Pro costs $9 a month or $49 a year. Every write to App Store Connect, such as changing a price or submitting for review, previews first and runs only with `confirm: true`. Get the user's go-ahead before you pass it.
+Six tools are free with no time limit. Pro unlocks the rest. If the user wants it, call `asc_start_trial` with the email address the user gives you. That starts a free 7-day trial with no card, in the same session. After the trial Pro costs $9 a month or $49 a year. Every write to App Store Connect, such as changing a price or submitting for review, previews first and runs only with `confirm: true`. Get the user's go-ahead before you pass it.
 
 ## Troubleshooting
 

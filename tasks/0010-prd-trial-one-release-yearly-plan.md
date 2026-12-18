@@ -24,3 +24,7 @@ Polar script, D1 migration 0005, worker deploy, npm publish 1.15.0, site deploy.
 
 ## 6. Tests
 Worker `tests/trial-submitted.test.ts`, `tests/privacy.test.ts`; client `tests/trial.test.ts` (gate order, one link, note, same-session report).
+
+## Amendment A1, 2026-12-18: the trial stays 7 days
+
+The owner kept the 7-day trial "for some bit" after reviewing the one-release design. Removed before shipping: the worker's `POST /trial/submitted`, migration 0005, the client's submission report and post-submission note, and every "one release" line in copy, privacy and terms. Kept: trial-first paywall, $49/year plan, landing and README rewrite, privacy C-2. The one-release design and its tests are in commits 24ea2d2 to 4960e3c if it is revisited; the open question then is submissions made on the App Store Connect website, which the client never sees (they would run to the 30-day cap).

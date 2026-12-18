@@ -38,7 +38,7 @@
           "name": "ASC_PRIVATE_KEY_PATH"
         },
         {
-          "description": "Optional. Pro license key. Leave empty for the free tools and the free trial for one full release, which starts in the chat with no card.",
+          "description": "Optional. Pro license key. Leave empty for the free tools and the free 7-day trial, which starts in the chat with no card.",
           "isRequired": false,
           "format": "string",
           "isSecret": true,

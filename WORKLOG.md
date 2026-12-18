@@ -2,7 +2,7 @@
 
 ## Currently Active
 
-**1.15.0 built, not shipped (2026-12-18):** trial covers one release, trial-first paywall, $49/year plan, landing and README rewrite, privacy C-2. Tests 789 + 152, flow and legal reviews done. Ship with `launch/ship-1.15.0.txt` (Polar write needs the operator). PRD 0010.
+**1.15.0 built, not shipped (2026-12-18):** trial-first paywall, $49/year plan, landing and README rewrite, privacy C-2. The one-release trial was built, then held back by the owner: trial stays 7 days. Tests 782 + 142. Ship with `launch/ship-1.15.0.txt` (Polar write needs the operator). PRD 0010.
 
 **Show HN posted (2026-12-09):** item 50828821, first comment in. IH blocked until the account comments; Reddit draft for the operator.
 

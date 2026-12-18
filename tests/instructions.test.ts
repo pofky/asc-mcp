@@ -18,7 +18,7 @@ const FREE = BASE_INSTRUCTIONS + FREE_TIER_INSTRUCTIONS;
 describe("server instructions", () => {
   it("tells a free user the trial exists, and that it needs no card", () => {
     expect(FREE).toContain("asc_start_trial");
-    expect(FREE).toContain("free for one full release");
+    expect(FREE).toContain("free for 7 days");
     expect(FREE).toContain("no card");
   });
 
