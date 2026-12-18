@@ -2,6 +2,8 @@
 
 ## Currently Active
 
+**1.15.1 released (2026-12-18):** ten fixes from a read-only sweep of 16 real apps plus an adversarial pass: in-review expired build is a warning, unknown tool args refused, init validates IDs and stops duplicating the server, setup check fails bad IDs and unreadable .p8, app-not-found everywhere, validation before confirm, sales_report future date, wait_for_build deadline, openWorldHint. Client 798, worker 142. npm, GitHub .mcpb, registry (workflow 50362446212), site 0d142257, IndexNow. Plugins vetted and installed: mcp-server-dev, swiftui-pro, marketing-skills.
+
 **1.15.0 released (2026-12-18):** npm, GitHub release with .mcpb, MCP registry (workflow 50337086651 success), site deploy b353e90a, IndexNow. Polar checkout link carries $9/month and $49/year (read back from the API). Published package driven: handshake 1.15.0, 3 free tools. Publish needed the security-key web link; `script` wrapper + `open` worked, Chrome extension was not connected. Trial stays 7 days. PRD 0010.
 
 **Show HN posted (2026-12-09):** item 50828821, first comment in. IH blocked until the account comments; Reddit draft for the operator.

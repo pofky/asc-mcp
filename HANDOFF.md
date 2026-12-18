@@ -4,6 +4,12 @@ Updated 2026-12-18. Branch `feat/release-trial-annual` (pushed, 8 commits on `ce
 
 ## Where things stand
 
+**18 Dec, evening: 1.15.1 released on every surface.** npm latest 1.15.1, GitHub release v1.15.1 with the .mcpb, MCP registry 1.15.1 (workflow 50362446212), site deploy 0d142257, IndexNow. Driven on the published package: 45 tools with key, 3 with a clean HOME, in-review app preflight clean, unknown arg refused, bogus app id named. Ten fixes from a read-only sweep of 16 real apps and an adversarial pass: see RELEASE_NOTES.md v1.15.1 and FLOWS.md change log 2026-12-18. Client 798/798, worker 142/142.
+- Plugins installed after a file-level vet (memory `vetted-claude-plugins`): mcp-server-dev, swiftui-pro, marketing-skills. Skipped: cloudflare plugin (remote write MCP), security-guidance.
+- Customer audit (18 Dec): top of funnel is the constraint (about 178 installs a week vs Heimdall 1,740); free writers (Heimdall, asc CLI, Blitz) answer "why pay"; Glama shows tools [] and needs a signed-in rebuild; mcp.so stale and paid to edit; plugin directory needs a Verified org.
+- Still open, small: the .mcpb manifest marks the key file required even though auto-discovery works; release_notes names the server cwd when no project_path is given.
+- Operator: Brevo open/click tracking off (dashboard), Glama sign-in for a rebuild, org verification for the Claude directory.
+
 **18 Dec: 1.15.0 released on every surface.** npm 1.15.0 (latest), GitHub release v1.15.0 with `build/asc-mcp-1.15.0.mcpb`, MCP registry 1.15.0 (workflow 50337086651), site deploy b353e90a serving 1.15.0, IndexNow pinged. Polar checkout link 5bc67e31 holds monthly $9 and yearly $49, read back from the API. `npx @pofky/asc-mcp@1.15.0` handshakes 1.15.0 with 3 free tools. Not done: Glama sync, Pro tools not driven against real Apple on the published package, subscribe flow not walked live with the yearly option.
 
 Previous state: Analysis (Fable 5.2, 17 Dec): one trial in fifteen converted, Heimdall did 2,000 npm installs a week to our ~178, Show HN scored 1. The binding constraint is packaging, not product quality. PRD `tasks/0010-prd-trial-one-release-yearly-plan.md`.
